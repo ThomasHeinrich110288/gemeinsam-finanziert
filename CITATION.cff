@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Bitte bei Bezug auf die Software diese Angaben verwenden. Please use these details when citing the software."
+title: "gemeinsam finanziert"
+type: software
+authors:
+  - family-names: Heinrich
+    given-names: Thomas
+version: "0.2.0"
+license: MIT

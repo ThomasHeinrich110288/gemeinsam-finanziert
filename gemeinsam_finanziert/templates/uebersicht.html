@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_hilfetexte.html" import hilfetext %}
+{% block title %}{{ sicht.projekt.titel if sicht.projekt else "" }} · {{ t("Überblick","Overview") }}{% endblock %}
+{% block content %}
+  {% set public_view = true %}
+  <section class="begruessung">
+    <h1>{{ sicht.projekt.titel if sicht.projekt else t("Überblick","Overview") }}</h1>
+    <p class="muted">{{ t("Öffentlicher Überblick über die Posten. Die Deckung schließt wirksame Bürgschaften ein.", "Public overview of items. Coverage includes active guarantees.") }}</p>
+  </section>
+  {% if sicht.posten %}
+    <section class="karte zusammenfassung">
+      <p class="zusammenfassung__zeile">{{ t("Posten insgesamt","Total items") }} <strong>{{ sicht.anzahl_posten }}</strong> ·
+        {{ t("Ohne Ziel","No target") }} <strong>{{ sicht.anzahl_offen }}</strong> ·
+        {{ t("Mit Ziel","Target set") }} <strong>{{ sicht.anzahl_mit_ziel }}</strong> ·
+        {{ t("Sichtbar gedeckt","Visibly covered") }} <strong>{{ sicht.anzahl_gedeckt }}</strong></p>
+      <ul class="liste uebersicht-status">
+        {% for p in sicht.posten %}
+          <li class="uebersicht-status__zeile"><strong>{{ p.titel }}</strong> —
+          {% if p.phase == "A" %}{{ t("noch offen", "no target yet") }}
+          {% elif p.K_cent == 0 %}{{ t("Kein Beitrag nötig","Nothing to pay") }}
+          {% elif p.deckungsgrad_prozent is none %}{{ t("Ziel steht, Summe verborgen","Target set, total hidden") }}
+          {% else %}{{ t("zu ", "") }}{{ p.deckungsgrad_prozent }} % {{ t("gedeckt","covered") }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% for p in sicht.posten %}
+      <section class="karte posten" id="posten-{{ p.id }}">
+        <h2 class="posten__titel">{{ p.titel }}</h2>
+        {% include "_target.html" %}
+        {% include "_aggregate.html" %}
+      </section>
+    {% endfor %}
+  {% else %}
+    <p>{{ t("Es gibt noch keine Posten.", "No items yet.") }}</p>
+  {% endif %}
+{% endblock %}

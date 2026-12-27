@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Eingerichtet ·", "Setup complete ·") }} {{ projekt.titel }}{% endblock %}
+
+{#- Abschluss der Einrichtung (routes.einrichten_abschliessen): zeigt den frisch geminteten
+    Oberadmin-Link EINMALIG prominent zum Sichern. Der Browser ist bereits angemeldet
+    (Session-Cookie), aber der Link ist der einzige dauerhafte Zugang — darum die deutliche
+    Aufforderung, ihn zu sichern. „Kopieren" ist reine JS-Verbesserung (kopieren.js); ohne JS
+    markiert sich das Feld beim Antippen selbst. -#}
+{% block content %}
+  <section class="begruessung">
+    {# Emoji rein dekorativ → aria-hidden (Screenreader läsen sonst „Konfetti" mitten im Titel). #}
+    <h1>{{ t("„", "“") }}{{ projekt.titel }}{{ t("“ ist eingerichtet", "” is ready") }} <span aria-hidden="true">🎉</span></h1>
+    <p class="muted">{{ t("Schön, dass ihr gemeinsam tragt,", "Thanks for bringing the group together,") }} {{ zugang.name }}!</p>
+  </section>
+
+  <section class="karte karte--hinweis">
+    <h2>{{ t("Dein persönlicher Verwaltungs-Link", "Your personal administrator link") }}</h2>
+    <p><strong>{{ t("Sichere dir diesen Link jetzt", "Save this link now") }}</strong> {{ t("in einem privaten Passwortmanager. Er ist dein", "in a private password manager. It is your") }} <strong>{{ t("einziger Zugang", "only way back") }}</strong> {{ t("zur Verwaltung. Wer diesen Link hat, kann alles verwalten. Gib ihn an niemanden weiter.", "to the administration page. Anyone with this link can manage the project. Keep it private.") }}</p>
+    <div class="link-weitergabe">
+      <input class="link-weitergabe__feld" type="text" readonly value="{{ link }}"
+             onfocus="this.select()" aria-label="{{ t("Dein persönlicher Verwaltungs-Link", "Your personal administrator link") }}" data-kopierlink>
+      <button class="knopf knopf--zweit" type="button" data-kopieren hidden>{{ t("Kopieren", "Copy") }}</button>
+    </div>
+    <p class="muted">{{ t("Auf diesem Gerät bist du schon angemeldet — der Link ist für später und für andere Geräte.", "You are signed in on this device. Use the link later or on another device.") }}</p>
+  </section>
+
+  <section class="karte">
+    <h2>{{ t("So geht es weiter", "Next steps") }}</h2>
+    <ul class="liste">
+      <li><strong>{{ t("Posten anlegen", "Add item") }}</strong> {{ t("— wofür sammelt ihr Geld, etwa für Miete oder Verpflegung?", "— what costs will you share, such as rent or food?") }}</li>
+      <li><strong>{{ t("Einladungs-Links erstellen", "Create invitation links") }}</strong> {{ t("— ein privater Link je Person.", "— one private link per person.") }}</li>
+      <li>{{ t("Alle sagen ihre", "Everyone enters a") }} <strong>{{ t("Bereitschaft", "pledge") }}</strong>{{ t(". Sobald der Betrag feststeht, berechnet die App die Beiträge.", ". Once the target is known, the app calculates each contribution.") }}</li>
+      <li>{{ t("Den", "Share the") }} <strong>{{ t("öffentlichen Überblick", "public overview") }}</strong> {{ t("kannst du frei teilen. Er ist ohne Anmeldung lesbar.", "freely. It is read-only and requires no sign-in.") }} <a href="{{ oeffentlicher_link }}">{{ oeffentlicher_link }}</a></li>
+    </ul>
+    <form method="get" action="/admin">
+      <button class="knopf" type="submit">{{ t("Zur Verwaltung", "Go to administration") }}</button>
+    </form>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/kopieren.js" defer></script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% from "_hilfetexte.html" import hilfetext %}
+<div id="summary" aria-live="polite"{% if swap_summary %} hx-swap-oob="outerHTML"{% endif %}>
+  {% if sicht.gesamt_bereitschaft_sichtbar or sicht.fester_beitrag_sichtbar %}
+    <section class="karte zusammenfassung">
+      {% if sicht.gesamt_bereitschaft_sichtbar %}
+        <p class="zusammenfassung__zeile">{{ t("Deine Bereitschaft insgesamt:", "Your total pledge including guarantees:") }}
+          <strong>{{ sicht.gesamt_bereitschaft_cent | euro }}</strong>{{ hilfetext("gesamtbereitschaft") }}</p>
+      {% endif %}
+      {% if sicht.fester_beitrag_sichtbar %}
+        <p class="zusammenfassung__zeile">{{ t("Die durch Bereitschaften gedeckten Posten ergeben einen Beitrag von", "Your current contribution to items covered by pledges is") }}
+          <strong>{{ sicht.fester_beitrag_cent | euro }}</strong>{{ t(", den du einbringst :)", ".") }}{{ hilfetext("fester_beitrag") }}</p>
+      {% endif %}
+      {% if sicht.offene_posten_sichtbar %}
+        {% set n = sicht.offene_posten_anzahl %}
+        <p class="zusammenfassung__zeile zusammenfassung__offen muted">{{ n }} {{ t("Posten ist noch offen", "item is still open") if n == 1 else t("Posten sind noch offen", "items are still open") }}.
+          {{ t("Mit diesen Posten und möglichen Bürgschaften liegt die Schätzung zwischen", "Including these items and possible guarantees, the estimate ranges from") }}
+          <strong>{{ sicht.beitrag_min_cent | euro }}</strong> {{ t("und", "to") }}
+          <strong>{{ sicht.beitrag_max_cent | euro }}</strong>.{{ hilfetext("offene_posten") }}</p>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>

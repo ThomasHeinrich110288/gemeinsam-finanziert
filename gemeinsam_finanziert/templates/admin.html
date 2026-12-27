@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Verwaltung", "Administration") }}{% endblock %}
+
+{% block kopf_extra %}
+  <a class="kopf-link" href="/">{{ t("Zur Übersicht", "Go to overview") }}</a>
+  {# Bewusst kein „abmelden"-Link (der Link ist die Identität). #}
+{% endblock %}
+
+{% block content %}
+  {% if fehler %}<p role="alert">{{ fehler }}</p>{% endif %}
+  <section class="begruessung">
+    <h1>{{ t("Verwaltung", "Administration") }}</h1>
+    <p class="muted">{{ t("Hallo", "Hello") }} {{ zugang.name or t("Oberadmin", "Administrator") }} {{ t("— hier legst du Posten an und erstellst die persönlichen Links für die Teilnehmenden.", "— add items and create personal links for your group here.") }}</p>
+  </section>
+
+  {# Gerade gemintet → den fertigen Link zum Weiterschicken zeigen (§8). Das Verschicken
+     selbst passiert außerhalb der App. #}
+  {% if neuer_link %}
+    <section class="karte karte--hinweis">
+      <h2>{{ t("Link für", "Link for") }} {{ neuer_link.name or "—" }} {{ t("erstellt", "created") }}</h2>
+      <p>{{ t("Kopiere den Link jetzt und schicke ihn nur der vorgesehenen Person privat. Wer den Link hat, erhält ihren Zugang.", "Copy this link now. Send it privately to the intended person only. Anyone with the link has their access.") }}</p>
+      {# Handy-freundlich statt <code>-Block — ein read-only-Textfeld, das sich beim
+         Antippen selbst markiert (`onfocus`-Select), lässt sich am Handy bequem kopieren (ohne JS).
+         Der „Kopieren"-Knopf ist eine reine JS-Verbesserung (kopieren.js): ohne JS bleibt er
+         versteckt, das Feld genügt. #}
+      <div class="link-weitergabe">
+        <input class="link-weitergabe__feld" type="text" readonly value="{{ neuer_link.pfad }}"
+               onfocus="this.select()" aria-label="{{ t("Persönlicher Link zum Weitergeben", "Personal link to share privately") }}" data-kopierlink>
+        <button class="knopf knopf--zweit" type="button" data-kopieren hidden>{{ t("Kopieren", "Copy") }}</button>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="karte">
+    <h2>{{ t("Posten anlegen", "Add item") }}</h2>
+    <p class="muted">{{ t("Postentitel und Zielbetrag sind öffentlich. Wähle einen Titel ohne persönliche Angaben. Den Betrag setzt du in der Übersicht.", "Item titles and targets are public. Leave personal information out of titles. Set the target in the overview.") }}</p>
+    <form class="feld" method="post" action="/admin/posten">
+      <label class="feld__label" for="posten-titel">{{ t("Titel des Postens", "Item title") }}</label>
+      <div class="feld__zeile">
+        <input class="feld__eingabe" id="posten-titel" name="titel" type="text"
+               maxlength="120" placeholder="{{ t("z. B. Verpflegungsgeld", "e.g. Food") }}" required>
+        <button class="knopf" type="submit">{{ t("Anlegen", "Add") }}</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="karte">
+    <h2>{{ t("Vorhandene Posten", "Existing items") }}</h2>
+    {% if posten %}
+      <ul class="liste">
+        {% for p in posten %}
+          <li>{{ p.titel }} —
+            {% if p.betrag_cent is not none %}{{ t("Betrag", "Target") }} {{ p.betrag_cent | euro }}{% else %}<span class="muted">{{ t("noch offen (wird gesammelt)", "Collecting pledges, no target yet") }}</span>{% endif %}
+            {# Wer den Posten verantwortet (Verwaltungssicht des Oberadmins, kein
+               Klarname im geschützten Aggregat §9). Leer ⇒ noch niemand zugewiesen. #}
+            {% if verantwortliche and verantwortliche[p.id] %}
+              <br><span class="muted">{{ t("Postenverantwortliche:r", "Item lead") }} {{ verantwortliche[p.id] }}</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{{ t("Noch keine Posten angelegt.", "No items yet.") }}</p>
+    {% endif %}
+  </section>
+
+  <section class="karte">
+    <h2>{{ t("Link erstellen", "Create link") }}</h2>
+    <p class="muted">{{ t("Erstelle pro Person nur einen Link. Jeder neue Link ist ein eigener Zugang. Ein Verwaltungs-Link erlaubt die Verwaltung des ganzen Projekts.", "Create one link per person. Every new link creates a separate identity. Administrator links grant control over the entire project.") }}</p>
+    <form class="feld" method="post" action="/admin/link">
+      <label class="feld__label" for="link-name">{{ t("Name (steckt im Link, nie im Aggregat)", "Name (visible in this link, hidden in group totals)") }}</label>
+      <input class="feld__eingabe" id="link-name" name="name" type="text"
+             maxlength="120" placeholder="{{ t("z. B. Anna", "e.g. Anna") }}">
+
+      <label class="feld__label" for="link-rolle">{{ t("Rolle", "Role") }}</label>
+      <select class="feld__eingabe" id="link-rolle" name="rolle">
+        <option value="teilnehmer">{{ t("Teilnehmer:in", "Participant") }}</option>
+        <option value="posten_verantwortlich">{{ t("Posten-Verantwortliche:r", "Item lead") }}</option>
+        <option value="oberadmin">{{ t("Oberadmin", "Administrator") }}</option>
+      </select>
+
+      <label class="feld__label" for="link-posten">{{ t("Für welchen Posten verantwortlich?", "Which item should they manage?") }}
+        <span class="muted">{{ t("Nur bei Postenverantwortlichen. Eine neue Zuweisung ersetzt die bisherige Verantwortung für diesen Posten.", "Only for item leads. Assigning a new lead replaces the previous lead for that item.") }}</span></label>
+      <select class="feld__eingabe" id="link-posten" name="posten_id">
+        <option value="">{{ t("— kein Posten —", "— no item —") }}</option>
+        {% for p in posten %}
+          <option value="{{ p.id }}">{{ p.titel }}</option>
+        {% endfor %}
+      </select>
+
+      <button class="knopf" type="submit">{{ t("Link erstellen", "Create link") }}</button>
+    </form>
+  </section>
+
+  {# Öffentlicher Überblick-Link: teilbar an alle, auch ohne persönlichen Link —
+     zeigt NUR Posten + Deckung (read-only, keine Namen, keine Eingabe; /uebersicht). Zum Teilen
+     antippen (markiert sich selbst; „Kopieren" ist die JS-Verbesserung wie beim persönlichen Link). #}
+  <section class="karte">
+    <h2>{{ t("Öffentlicher Überblick", "Public overview") }}</h2>
+    <p class="muted">{{ t("Alle können den Projekttitel, die Postentitel und die Ziele sehen. Summen erscheinen erst ab der eingestellten Zahl an Beitragenden. Hier kann niemand etwas eingeben.", "Anyone can view the project title, item titles and targets. Totals appear once enough people have pledged. This page is read-only.") }}</p>
+    <div class="link-weitergabe">
+      <input class="link-weitergabe__feld" type="text" readonly value="{{ oeffentlicher_link }}"
+             onfocus="this.select()" aria-label="{{ t("Öffentlicher Überblick-Link zum Teilen", "Shareable link to the public overview") }}" data-kopierlink>
+      <button class="knopf knopf--zweit" type="button" data-kopieren hidden>{{ t("Kopieren", "Copy") }}</button>
+    </div>
+  </section>
+
+  {# Projekt-Texte pflegen. Titel + Beschreibung/Infos/Kontakt erscheinen beim
+     Ankommen (/ankommen) und im Kopf der Übersicht. KEINE echten Kontaktdaten vorbelegt (§19) —
+     der Oberadmin trägt sie hier ein. #}
+  <section class="karte">
+    <h2>{{ t("Projekt-Texte", "Project details") }}</h2>
+    <p class="muted">{{ t("Teilnehmende sehen die Angaben beim Ankommen. Der Projekttitel ist öffentlich.", "Participants see these details on the welcome page. The project title is public.") }}</p>
+    <form class="feld" method="post" action="/admin/texte">
+      <label class="feld__label" for="projekt-titel">{{ t("Titel des Projekts", "Project title") }}
+        <span class="muted">{{ t("— leer lassen behält den jetzigen", "Leave blank to keep the current title.") }}</span></label>
+      <input class="feld__eingabe" id="projekt-titel" name="titel" type="text"
+             maxlength="120" placeholder="{{ t("z. B. Gemeinschaftsgarten 2027", "e.g. Community garden 2027") }}"
+             value="{{ projekt.titel if projekt else '' }}">
+
+      <label class="feld__label" for="projekt-beschreibung">{{ t("Beschreibung", "Description") }}
+        <span class="muted">{{ t("Trenne Absätze durch eine Leerzeile.", "Start a new paragraph with a blank line.") }}</span></label>
+      <textarea class="feld__eingabe feld__textarea" id="projekt-beschreibung" name="beschreibung"
+                rows="6" maxlength="3000" placeholder="{{ t("Worum geht es bei diesem Vorhaben?", "What is this project about?") }}">{{ projekt.beschreibung if projekt else "" }}</textarea>
+
+      <label class="feld__label" for="projekt-links">{{ t("Infos / Links", "Information and links") }}
+        <span class="muted">{{ t("— eine Adresse je Zeile", "One address per line.") }}</span></label>
+      <textarea class="feld__eingabe feld__textarea" id="projekt-links" name="links"
+                rows="3" maxlength="2000" placeholder="https://…">{{ projekt.links if projekt else "" }}</textarea>
+
+      <label class="feld__label" for="projekt-kontakt">{{ t("Kontakt", "Contact") }}
+        <span class="muted">{{ t("Auch auf der Seite „Kein Zugang“ öffentlich sichtbar.", "This also appears on the public access error page.") }}</span></label>
+      <input class="feld__eingabe" id="projekt-kontakt" name="kontakt" type="text"
+             maxlength="300" placeholder="{{ t("z. B. Maria", "e.g. Maria") }}" value="{{ projekt.kontakt if projekt else '' }}">
+
+      <button class="knopf" type="submit">{{ t("Texte speichern", "Save details") }}</button>
+    </form>
+  </section>
+
+  {# Eigene Inhaltsseiten: benannte Seiten (Anreise/Programm …), je unter eigenem
+     Pfad /seite/{pfad}, den Teilnehmenden in der Übersicht verlinkt. Anlegen/Bearbeiten/Löschen
+     nur hier (Oberadmin). Bearbeiten steckt je Seite hinter <details> (nativ, ohne JS). #}
+  <section class="karte">
+    <h2>{{ t("Eigene Seiten", "Pages") }}</h2>
+    <p class="muted">{{ t("Lege Seiten für Anreise oder Programm an. Jede Seite bekommt eine eigene Adresse und erscheint in der Übersicht der Teilnehmenden.", "Add pages such as travel details or a programme. Each page has its own address and appears in the participant overview.") }}</p>
+
+    {% if seiten %}
+      <ul class="liste seiten-verwaltung">
+        {% for s in seiten %}
+          <li class="seiten-verwaltung__eintrag">
+            <div class="seiten-verwaltung__kopf">
+              <a href="/seite/{{ s.pfad }}">{{ s.titel }}</a>
+              <span class="muted">/seite/{{ s.pfad }}</span>
+            </div>
+            <details class="bearbeiten seiten-verwaltung__bearbeiten">
+              <summary class="bearbeiten__knopf">{{ t("Bearbeiten", "Edit") }}</summary>
+              <form class="feld" method="post" action="/admin/seite/{{ s.id }}">
+                <label class="feld__label" for="seite-titel-{{ s.id }}">{{ t("Titel", "Title") }}</label>
+                <input class="feld__eingabe" id="seite-titel-{{ s.id }}" name="titel" type="text"
+                       maxlength="120" value="{{ s.titel }}">
+                <label class="feld__label" for="seite-pfad-{{ s.id }}">{{ t("Pfad", "Path") }}
+                  <span class="muted">{{ t("Leer lassen, um den Pfad aus dem Titel zu bilden.", "Leave blank to generate a path from the title.") }}</span></label>
+                <input class="feld__eingabe" id="seite-pfad-{{ s.id }}" name="pfad" type="text"
+                       maxlength="60" value="{{ s.pfad }}">
+                <label class="feld__label" for="seite-inhalt-{{ s.id }}">{{ t("Inhalt", "Content") }}
+                  <span class="muted">{{ t("Trenne Absätze durch eine Leerzeile. Eine Adresse mit http:// oder https:// in einem eigenen Absatz wird zum Link.", "Separate paragraphs with blank lines. An address starting with http:// or https:// in its own paragraph becomes a link.") }}</span></label>
+                <textarea class="feld__eingabe feld__textarea" id="seite-inhalt-{{ s.id }}"
+                          name="inhalt" rows="6" maxlength="5000">{{ s.inhalt }}</textarea>
+                <button class="knopf" type="submit">{{ t("Änderungen speichern", "Save changes") }}</button>
+              </form>
+            </details>
+            <form class="seiten-verwaltung__loeschen" method="post"
+                  action="/admin/seite/{{ s.id }}/loeschen"
+                  onsubmit="return confirm('{{ t("Diese Seite wirklich löschen?", "Delete this page?") }}')">
+              <button class="knopf knopf--zweit" type="submit">{{ t("Löschen", "Delete") }}</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{{ t("Noch keine eigenen Seiten angelegt.", "No pages yet.") }}</p>
+    {% endif %}
+
+    <h3>{{ t("Neue Seite", "New page") }}</h3>
+    <form class="feld" method="post" action="/admin/seite">
+      <label class="feld__label" for="neue-seite-titel">{{ t("Titel", "Title") }}</label>
+      <input class="feld__eingabe" id="neue-seite-titel" name="titel" type="text"
+             maxlength="120" placeholder="{{ t("z. B. Anreise", "e.g. Travel") }}" required>
+
+      <label class="feld__label" for="neue-seite-pfad">{{ t("Pfad", "Path") }}
+        <span class="muted">{{ t("Optional. Leer lassen, um den Pfad aus dem Titel zu bilden, etwa /seite/anreise.", "Optional. Leave blank to use the title, e.g. /seite/travel.") }}</span></label>
+      <input class="feld__eingabe" id="neue-seite-pfad" name="pfad" type="text"
+             maxlength="60" placeholder="{{ t("anreise", "travel") }}">
+
+      <label class="feld__label" for="neue-seite-inhalt">{{ t("Inhalt", "Content") }}
+        <span class="muted">{{ t("Trenne Absätze durch eine Leerzeile. Eine Adresse mit http:// oder https:// in einem eigenen Absatz wird zum Link.", "Separate paragraphs with blank lines. An address starting with http:// or https:// in its own paragraph becomes a link.") }}</span></label>
+      <textarea class="feld__eingabe feld__textarea" id="neue-seite-inhalt" name="inhalt"
+                rows="6" maxlength="5000" placeholder="{{ t("Worum geht es auf dieser Seite?", "What is this page about?") }}"></textarea>
+
+      <button class="knopf" type="submit">{{ t("Seite anlegen", "Create page") }}</button>
+    </form>
+  </section>
+
+  {# Darstellung (Theme) wechseln: dieselbe Wahl wie im Einrichtungs-Wizard, jederzeit
+     änderbar (POST /admin/theme, nur Oberadmin). `theme` kommt aus dem Context-Processor =
+     der aktuell gespeicherte Wert. Nach dem Speichern lädt die Seite im neuen Gewand. #}
+  <section class="karte">
+    <h2>{{ t("Darstellung", "Appearance") }}</h2>
+    <p class="muted">{{ t("Wie die Seiten für alle aussehen — wirkt sofort, für alle Links.", "Changing the appearance affects everyone immediately.") }}</p>
+    <form class="feld" method="post" action="/admin/theme">
+      {% set theme_gewaehlt = theme %}
+      {% include "_theme_wahl.html" %}
+      <button class="knopf" type="submit">{{ t("Darstellung speichern", "Save appearance") }}</button>
+    </form>
+  </section>
+
+{% endblock %}
+
+{% block scripts %}
+  {# „Kopieren"-Verbesserung des Weitergabe-Links — reine Progressive Enhancement
+     (vendort, defer, kein CDN — KONZEPT §17). Ohne JS bleibt das Feld antippbar (onfocus-select). #}
+  <script src="/static/kopieren.js" defer></script>
+{% endblock %}

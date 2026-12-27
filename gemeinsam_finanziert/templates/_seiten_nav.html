@@ -1,0 +1,11 @@
+{#- Inhaltsseiten-Navigation: Links zu den benannten Seiten (/seite/{pfad}).
+    Reine Anzeige — erscheint nur, wenn es überhaupt Seiten gibt. Eingebunden auf der Übersicht
+    (teilnehmer.html via `sicht.seiten`) und auf jeder Inhaltsseite (seite.html). Titel autoescaped.
+    `aktueller_pfad` (optional, seite.html): markiert die gerade offene Seite für Screenreader
+    und Tastatur-Nutzende (`aria-current="page"`). -#}
+{% if seiten %}
+  <nav class="seiten-nav" aria-label="{{ t("Seiten", "Pages") }}">
+    {% for s in seiten %}<a class="seiten-nav__link" href="/seite/{{ s.pfad }}"
+      {%- if aktueller_pfad is defined and aktueller_pfad and s.pfad == aktueller_pfad %} aria-current="page"{% endif %}>{{ s.titel }}</a>{% endfor %}
+  </nav>
+{% endif %}

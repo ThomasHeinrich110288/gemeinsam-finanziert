@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Kein Zugang", "No access") }}{% endblock %}
+{% block content %}
+  <section class="karte">
+    <h1>{{ t("Kein gültiger Zugang", "No valid access") }}</h1>
+    {# Fall-spezifische Erklärung (z. B. der gesperrte Einrichtungs-Assistent) — von
+       routes._kein_zugang gereicht; der generische Link-Hinweis bleibt darunter stehen. #}
+    {% if hinweis %}
+      <p>{{ hinweis }}</p>
+    {% endif %}
+    <p>{{ t("Diese Seite ist nur über deinen persönlichen Einladungslink erreichbar. Öffne den Link, den du bekommen hast, noch einmal.", "You need your personal invitation link to visit this page. Open the link you received and try again.") }}</p>
+    {# Kontakt-Hinweis aus den Projekt-Texten (`Projekt.kontakt`, vom Oberadmin
+       gepflegt) — wer keinen funktionierenden Link hat, weiß so, an wen er sich wenden kann. Nur
+       wenn gepflegt; kein Personenbezug aus dem Aggregat (§9). #}
+    {% if kontakt %}
+      <p class="muted">{{ t("Du hast keinen Link oder er funktioniert nicht? Frag", "Missing your link or having trouble opening it? Ask") }} {{ kontakt }}.</p>
+    {% endif %}
+  </section>
+{% endblock %}

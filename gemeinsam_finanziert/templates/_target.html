@@ -1,0 +1,5 @@
+{% if p.phase == "B" %}
+  <p class="posten__phase">{{ t("Der Betrag steht fest:", "Target:") }} <strong>{{ p.K_cent | euro }}</strong>{{ hilfetext("betrag_K") }}</p>
+{% else %}
+  <p class="posten__phase muted">{{ t("Hier wird offen gesammelt. Wie viel gebraucht wird, steht noch nicht fest.", "Collecting pledges while the cost is still unknown.") }}{{ hilfetext("betrag_K") }}</p>
+{% endif %}

@@ -1,0 +1,21 @@
+# gemeinsam finanziert — Docker-Compose-Beispiel (Details: docs/BETRIEB.md).
+# Vor dem Start: GF_SECRET erzeugen und eintragen —
+#   python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+services:
+  app:
+    build: .
+    ports:
+      # bewusst nur localhost — nach außen spricht ein Reverse-Proxy mit HTTPS.
+      # Anderer Host-Port (z. B. wenn 8000 belegt ist): GF_PORT=8080 docker compose up -d
+      - "127.0.0.1:${GF_PORT:-8000}:8000"
+    environment:
+      GF_SECRET: "${GF_SECRET:?Set GF_SECRET first}"
+      GF_BASE_URL: "${GF_BASE_URL:-}"
+      GF_SETUP_CODE: "${GF_SETUP_CODE:-}"
+      GF_HTTPS: "${GF_HTTPS:-0}"
+    volumes:
+      - gf-daten:/data
+    restart: unless-stopped
+
+volumes:
+  gf-daten:

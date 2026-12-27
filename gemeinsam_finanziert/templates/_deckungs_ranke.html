@@ -1,0 +1,38 @@
+{#- Deckungs-Ranke (Theme „Waldtal") — der Deckungsstand eines Phase-B-Postens als Ranke,
+    die in einer gekerbten Rille wächst: Blatt an der Spitze, Blüte bei voller Deckung
+    (Übersetzung des ProgressVine, Signatur-Element des Designs). Erwartet `p` mit
+    `gedeckt_cent`/`K_cent`/`luecke_cent` (beide Sichten tragen sie gleich).
+
+    Rein DEKORATIV (aria-hidden): die zugänglichen Zahlen stehen unmittelbar darüber im Text
+    („X von Y gedeckt") — die Ranke fügt nichts hinzu, was ein Screenreader braucht. Eingebunden
+    nur bei sichtbarem Aggregat + K > 0 (dieselben §9/I-S5-Bedingungen wie der Text; gedeckt ≤ K,
+    darum ist die Breite nie > 100 %). Das Wiegen der Spitze gated waldtal.css hinter
+    prefers-reduced-motion. -#}
+{% set ranke_pct = (p.gedeckt_cent * 100 // p.K_cent) if p.K_cent else 0 %}
+<div class="ranke" aria-hidden="true">
+  <div class="ranke__spur">
+    {% if ranke_pct > 0 %}
+      <div class="ranke__fuellung{% if p.luecke_cent == 0 %} ranke__fuellung--voll{% endif %}"
+           style="width: {{ ranke_pct }}%;">
+        {% if ranke_pct >= 8 %}
+          <svg class="ranke__spitze" viewBox="0 0 24 24" focusable="false" role="presentation">
+            {% if p.luecke_cent == 0 %}
+              {# Blüte: das Ziel ist erreicht. #}
+              <circle cx="12" cy="10" r="4" fill="#f0c869"/>
+              <path d="M12 10 m 0 -7 a 3.4 3.4 0 1 1 -0.01 0 Z M5 10 a 3.4 3.4 0 1 0 0.01 0 Z
+                       M19 10 a 3.4 3.4 0 1 1 -0.01 0 Z M12 17 a 3.4 3.4 0 1 0 0.01 0 Z"
+                    fill="#e57b5f" opacity="0.9"/>
+              <circle cx="12" cy="10" r="2.6" fill="#d29c25"/>
+            {% else %}
+              {# Junges Blatt: die Ranke wächst noch. #}
+              <path d="M12 22 C 12 16, 12 13, 12 10" stroke="#295536" stroke-width="2.2"
+                    stroke-linecap="round" fill="none"/>
+              <path d="M12 11 q -9 -1 -8 -9 q 9 0 8 9 Z" fill="#438453"/>
+              <path d="M12 14 q 8 0 8 -7 q -8 -1 -8 7 Z" fill="#5c9e68"/>
+            {% endif %}
+          </svg>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>

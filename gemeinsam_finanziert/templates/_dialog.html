@@ -1,0 +1,10 @@
+{# Ohne JavaScript blendet base.html den Dialogknopf aus. Der Text bleibt im Lesefluss. #}
+{% macro hilfe(titel, klasse="") -%}
+{% set inhalt = caller() %}
+<span class="hilfe-wrap{% if klasse %} {{ klasse }}{% endif %}">
+  <button type="button" class="hilfe" data-hilfe-titel="{{ titel }}"
+          aria-haspopup="dialog" aria-label="{{ t('Hilfe', 'Help') }}: {{ titel }}">{{ icon("circle-help", 18) }}</button>
+  <template class="hilfe__inhalt">{{ inhalt }}</template>
+</span>
+<noscript><span class="hilfe-text"> <strong>{{ titel }}</strong> {{ inhalt | striptags }}</span></noscript>
+{%- endmacro %}

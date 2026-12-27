@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Einrichtung · gemeinsam finanziert", "Setup · gemeinsam finanziert") }}{% endblock %}
+
+{#- Der Einrichtungs-Wizard beim allerersten Start (routes.einrichten_zeigen): nur erreichbar,
+    solange noch KEIN Oberadmin existiert (serverseitig geprüft, §19). Ein normales Formular —
+    ohne JS voll funktionsfähig (KONZEPT §17). `felder` trägt bei einer abgewiesenen Eingabe
+    die bereits getippten Werte (nichts geht verloren), `fehler` die Meldung dazu. -#}
+{% block content %}
+  <section class="ankommen">
+    <div class="ankommen__buehne" aria-hidden="true">
+      {% include "_strichbild.html" %}
+    </div>
+
+    <h1 class="ankommen__titel">{{ t("Willkommen bei „gemeinsam finanziert“!", "Welcome to gemeinsam finanziert!") }}</h1>
+    <p class="ankommen__intro">{{ t("Hier richtest du euer Vorhaben einmalig ein. Danach bekommst du deinen", "Set up your project once. You will receive a") }} <strong>{{ t("persönlichen Verwaltungs-Link", "personal administrator link") }}</strong>{{ t(". Dann legst du Posten an und erstellst Einladungslinks für die Gruppe.", ". Then add items and create invitation links for the group.") }}</p>
+  </section>
+
+  {% if fehler %}
+    <section class="karte karte--hinweis">
+      <p role="alert">{{ fehler }}</p>
+    </section>
+  {% endif %}
+
+  <section class="karte">
+    <h2>{{ t("Euer Vorhaben", "Your project") }}</h2>
+    <p class="muted">{{ t("Projekttitel, Postentitel und Zielbeträge sind öffentlich. Lass persönliche Angaben in den Titeln weg.", "Project and item titles and target amounts are public. Leave personal information out of titles.") }}</p>
+    <form class="feld" method="post" action="/einrichten">
+      <label class="feld__label" for="einr-titel">{{ t("Titel des Vorhabens", "Project title") }}</label>
+      <input class="feld__eingabe" id="einr-titel" name="titel" type="text" maxlength="120"
+             placeholder="{{ t("z. B. Gemeinschaftsgarten 2027", "e.g. Community garden 2027") }}" value="{{ felder.titel or '' }}" required>
+
+      <label class="feld__label" for="einr-beschreibung">{{ t("Beschreibung", "Description") }}
+        <span class="muted">{{ t("Optional. Trenne Absätze durch eine Leerzeile.", "Optional. Start a new paragraph with a blank line.") }}</span></label>
+      <textarea class="feld__eingabe feld__textarea" id="einr-beschreibung" name="beschreibung"
+                rows="5" maxlength="3000"
+                placeholder="{{ t("Worum geht es bei diesem Vorhaben?", "What is this project about?") }}">{{ felder.beschreibung or "" }}</textarea>
+
+      <label class="feld__label" for="einr-name">{{ t("Dein Name", "Your name") }}
+        <span class="muted">{{ t("— steckt in deinem Verwaltungs-Link, für die Ansprache", "This appears in your administrator link and greeting.") }}</span></label>
+      <input class="feld__eingabe" id="einr-name" name="name" type="text" maxlength="120"
+             placeholder="{{ t("z. B. Maria", "e.g. Maria") }}" value="{{ felder.name or '' }}" required>
+
+      <label class="feld__label" for="einr-kontakt">{{ t("Kontakt für Rückfragen", "Contact for questions") }}
+        <span class="muted">{{ t("Optional. Sichtbar beim Ankommen und auch für Menschen ohne Zugang.", "Optional. Visible on the welcome page and to people without access.") }}</span></label>
+      <input class="feld__eingabe" id="einr-kontakt" name="kontakt" type="text" maxlength="300"
+             placeholder="{{ t("z. B. Maria (Telegram-Gruppe)", "e.g. Maria (group chat)") }}" value="{{ felder.kontakt or '' }}">
+
+      <label class="feld__label" for="einr-rundung">{{ t("Beiträge runden auf", "Round contributions to") }}
+        <span class="muted">{{ t("Bei Überdeckung. Falls nötig wird feiner bis auf Cent gerechnet.", "Applies to surplus offers. Smaller steps down to one cent are used if needed.") }}</span></label>
+      <select class="feld__eingabe" id="einr-rundung" name="rundung">
+        <option value="5" {% if felder.rundung != "1" %}selected{% endif %}>{{ t("5 € (etwa 45 oder 50 €)", "€5 increments (e.g. €45 or €50)") }}</option>
+        <option value="1" {% if felder.rundung == "1" %}selected{% endif %}>{{ t("1 € (ganze Euro)", "€1 increments (whole euros)") }}</option>
+      </select>
+
+      <label class="feld__label" for="einr-schwelle">{{ t("Summe erst zeigen ab … Beitragenden", "Minimum number of contributors before showing totals") }}
+        <span class="muted">{{ t("Je Posten zählen nur positive Bereitschaften. Bei 1 entfällt der Kleingruppenschutz.", "Only positive pledges count for each item. Setting this to 1 removes small-group protection.") }}</span></label>
+      <input class="feld__eingabe" id="einr-schwelle" name="schwelle" type="number"
+             inputmode="numeric" min="1" max="99" step="1" value="{{ felder.schwelle or '4' }}">
+
+      {#- Darstellung wählen (klassisch/waldtal) — Teil der Einrichtung, in der Verwaltung
+          jederzeit änderbar. Bei abgewiesener Eingabe bleibt die Wahl erhalten (felder.theme). -#}
+      {% set theme_gewaehlt = felder.theme or "klassisch" %}
+      {% include "_theme_wahl.html" %}
+
+      {#- Nur wenn die Betreiberin `GF_SETUP_CODE` gesetzt hat (öffentlich erreichbare frische
+          Instanz, §19): der Code schützt davor, dass der erstbeste Besucher die Einrichtung
+          durchläuft. Er wird bewusst nie zurück-geechot. -#}
+      {% if setup_code_noetig %}
+        <label class="feld__label" for="einr-code">{{ t("Einrichtungs-Code", "Setup code") }}
+          <span class="muted">{{ t("— steht dort, wo die App gestartet wurde (GF_SETUP_CODE)", "Ask the operator for GF_SETUP_CODE.") }}</span></label>
+        <input class="feld__eingabe" id="einr-code" name="setup_code" type="password"
+               autocomplete="off" required>
+      {% endif %}
+
+      <button class="knopf" type="submit">{{ t("Vorhaben anlegen", "Create project") }}</button>
+    </form>
+  </section>
+
+  <section class="karte">
+    <p class="muted">{{ t("Projekttexte und Darstellung kannst du später ändern. Dein Name, die Rundung und die Mindestzahl für die Summenanzeige werden hier festgelegt. Sichere deinen Verwaltungs-Link im nächsten Schritt privat.", "You can edit the project details and appearance later. Your name, rounding and minimum group size are set here. Save your administrator link privately when it appears.") }}</p>
+  </section>
+{% endblock %}

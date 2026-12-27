@@ -1,0 +1,22 @@
+{% if p.summe_cent is not none %}
+  <p class="posten__summe">{{ t("Bisher gemeinsam zugesagt:", "Total pledged:") }} <strong>{{ p.summe_cent | euro }}</strong>{{ hilfetext("anonymitaet") }}</p>
+  {% if p.phase == "B" %}
+    <p class="posten__gedeckt">{{ p.gedeckt_cent | euro }} {{ t("von", "of") }} {{ p.K_cent | euro }} {{ t("gedeckt.", "covered.") }}{{ hilfetext("gedeckt") }}</p>
+    {% if theme == "waldtal" and p.K_cent > 0 %}{% include "_deckungs_ranke.html" %}{% endif %}
+    {% if p.buergschaft_wirksam_cent > 0 %}
+      <p class="posten__buerg muted">{{ t("Davon", "Includes") }} {{ p.buergschaft_wirksam_cent | euro }} {{ t("durch Bürgschaft abgesichert.", "from guarantees.") }}</p>
+    {% endif %}
+    {% if p.luecke_cent > 0 %}
+      <p class="posten__luecke muted">{{ t("Es fehlen noch", "Still needed:") }} {{ p.luecke_cent | euro }}.</p>
+    {% elif p.K_cent > 0 %}
+      {% if p.summe_cent * 100 >= 130 * p.K_cent %}
+        <p class="posten__feier posten__feier--fuelle" role="status"><span aria-hidden="true">🎉🥳🎊✨</span> {{ t("Voll gedeckt und in Fülle zusammengekommen!", "Fully covered with plenty to spare!") }}</p>
+      {% else %}
+        <p class="posten__feier" role="status"><span aria-hidden="true">🎉</span> {{ t("Geschafft — voll gedeckt!", "We did it — fully covered!") }}</p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+  <small class="muted">{{ t("Gruppenwerte sind gerundet.", "Group totals are rounded.") }}</small>
+{% elif public_view or p.meine_bereitschaft_cent > 0 %}
+  <p class="posten__warten muted">{{ t(p.wartetext, "Totals appear once enough people have pledged.") }}{{ hilfetext("kleingruppen") }}</p>
+{% endif %}

@@ -1,0 +1,49 @@
+[project]
+name = "gemeinsam-finanziert"
+version = "0.2.0"
+description = "Gemeinsam finanziert — self-hosted group cost sharing with pledges and guarantees"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlmodel>=0.0.22",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",  # Formular-Parsing (Bereitschafts-/Betrags-Formulare)
+    "itsdangerous>=2.1",        # signiertes Session-Cookie (merkt sich den Capability-Token)
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "hypothesis>=6.100",
+    "httpx>=0.27",
+    "httpx2>=2.0",
+    "pytest-cov>=5.0",        # Branch-Coverage-Blick auf die Engine
+    "pytest-randomly>=3.15",  # Test-Reihenfolge mischen (deckt Ordnungs-Abhängigkeiten auf)
+]
+
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["gemeinsam_finanziert*"]
+
+# package-data: setuptools-Globs sind NICHT rekursiv — die static-Unterordner
+# (icons/, vendor/) brauchen eigene Einträge, sonst fehlen sie im Wheel.
+[tool.setuptools.package-data]
+gemeinsam_finanziert = [
+    "templates/*.html",
+    "static/*",
+    "static/icons/*",
+    "static/vendor/*",
+    "static/fonts/*",
+    "static/licenses/*",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

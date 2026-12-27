@@ -1,0 +1,436 @@
+/* gemeinsam finanziert — warme, erdige Naturpalette, mobile-first (KONZEPT §10/§17).
+   „Schlank" meint das Datenmodell, nicht das Erlebnis: warme Naturfarben (Creme/Terrakotta/
+   Salbei/Wald/Sand), weiße Karten, weiche Schatten, Radius ~1rem.
+   KEINE *Sicherheits*-Farbskala (die der vollen App). Animation bleibt sparsam: die **einzige**
+   ist die Aufbau-Zeichnung des Ankommens-Strichbilds — strikt hinter
+   `prefers-reduced-motion` gegatet (ohne Bewegung steht die fertige Zeichnung sofort da). Der Rest
+   bleibt animationsfrei. WCAG-AA-Kontrast bleibt Pflicht (≥ 4,5:1) — darum ist die Knopf-Terrakotta
+   abgedunkelt (Weiß-auf-Knopf ≥ 4,5:1), große Touch-Ziele (≥ 44 px), einspaltig. Re-Theme ist rein
+   token-basiert — bestehende Klassen erben. */
+
+:root {
+  /* --- Naturpalette --- */
+  --terrakotta: hsl(14 58% 55%);   /* helle Marken-Terrakotta — nur Deko (Akzentränder), NICHT für Text */
+  --salbei: hsl(120 17% 56%);      /* Salbeigrün — Deko-Akzent */
+  --wald: hsl(142 30% 26%);        /* Waldgrün — kräftig; als Text auf Creme ≈ 7,9:1, dient als Fokus-Ring */
+  --sand: hsl(35 44% 69%);         /* Sand/Tan — Deko-Akzent */
+
+  /* --- Rollen-Tokens (bestehende Klassen erben hierüber) --- */
+  --seite: hsl(42 27% 97%);        /* Creme — Seiten-Hintergrund */
+  --flaeche: #ffffff;              /* weiße Karten/Flächen */
+  --text: hsl(267 13% 42%);        /* Pflaumengrau — Fließtext (auf Creme ≈ 5,7:1, auf Weiß ≈ 6,1:1) */
+  --muted: hsl(267 12% 46%);       /* helleres Pflaumengrau — Sekundärtext (≥ 4,5:1, auch klein) */
+  --linie: hsl(35 32% 82%);        /* warme Sand-Linie (Ränder/Trenner) */
+  --feld-bg: hsl(38 38% 95%);      /* leichte warme Feld-Füllung (Eingaben, Anteil-Box) */
+
+  --knopf-bg: hsl(14 62% 43%);     /* abgedunkelte Terrakotta — Weiß-auf-Knopf ≈ 5,4:1 (§17) */
+  --knopf-text: #ffffff;
+  --fokus: var(--wald);            /* Fokus-Ring — kräftiges Waldgrün, überall klar sichtbar */
+  --buehne: hsl(18 62% 72%);       /* pastellig-oranges Hero-Panel; weiße Striche darauf */
+
+  --radius: 0.625rem;              /* Eingaben/Knöpfe */
+  --radius-karte: 1rem;            /* Karten (~1rem) */
+  --schatten: 0 1px 2px hsl(20 30% 20% / 0.05), 0 6px 16px hsl(20 30% 20% / 0.06);  /* weiche, warme Schatten */
+  --ziel: 44px;                    /* Mindest-Touch-Ziel */
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+/* Skip-Link (§17): erster Tab-Stopp jeder Seite, springt direkt zum Inhalt (#inhalt in
+   base.html) — unsichtbar, bis er Tastatur-Fokus bekommt (nicht display:none, sonst wäre er
+   für niemanden erreichbar). Screenreader-/Tastatur-Nutzende überspringen so den Kopf. */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--flaeche);
+  color: var(--text);
+  border: 2px solid var(--fokus);
+  border-radius: var(--radius);
+}
+.skip-link:focus-visible {
+  left: 0.5rem;
+  outline: 3px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.0625rem;        /* 17px — gut lesbar am Handy */
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--seite);
+}
+
+.kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--linie);
+}
+.marke { font-weight: 700; margin-right: auto; }
+.kopf-link {
+  color: var(--text);
+  text-decoration: underline;
+  min-height: var(--ziel);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Einspaltige Hülle, auf Desktop zentriert (max-width-Container) */
+.huelle {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 4rem;
+}
+
+.muted { color: var(--muted); }
+
+h1 { font-size: 1.4rem; margin: 0.2rem 0 0.6rem; }
+h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+
+.begruessung { margin-bottom: 1.25rem; }
+
+.karte {
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-karte);
+  padding: 1rem;
+  margin: 0 0 1rem;
+  background: var(--flaeche);
+  box-shadow: var(--schatten);
+}
+/* Hinweis-Karte — warmer Terrakotta-Akzent statt nur dickerer Rand */
+.karte--hinweis { border-width: 1px; border-left: 4px solid var(--terrakotta); }
+
+.posten__titel { margin-bottom: 0.3rem; }
+.posten__phase { margin: 0.2rem 0; }
+.posten__summe { margin: 0.4rem 0; }
+.posten__warten { margin: 0.4rem 0; }
+
+/* Der eigene Anteil — die EINE Zahl, prominent (§10) */
+.posten__anteil {
+  margin: 0.8rem 0;
+  padding: 0.7rem 0.9rem;
+  background: var(--feld-bg);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.posten__anteil-label { font-size: 0.95rem; color: var(--muted); }
+.posten__anteil-wert { font-size: 1.6rem; font-weight: 700; }
+.posten__luecke { margin: 0.2rem 0 0; }
+
+/* Formular-Felder — große Ziele, beschriftet, numerische Tastatur */
+.feld { margin-top: 0.9rem; }
+.feld--admin { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px dashed var(--linie); }
+.feld--buerg { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dotted var(--linie); }
+.feld__label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+.feld__label .muted { font-weight: 400; }
+.feld__zeile { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.feld__eingabe {
+  flex: 1 1 8rem;
+  min-height: var(--ziel);
+  padding: 0.5rem 0.7rem;
+  font-size: 1.0625rem;
+  color: var(--text);
+  background: var(--feld-bg);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+}
+.feld__eingabe:focus-visible { outline: 3px solid var(--fokus); outline-offset: 1px; }
+select.feld__eingabe { width: 100%; margin-bottom: 0.4rem; }
+
+.knopf {
+  min-height: var(--ziel);
+  min-width: var(--ziel);
+  padding: 0.5rem 1.1rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--knopf-text);
+  background: var(--knopf-bg);
+  border: 1px solid var(--knopf-bg);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.knopf:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+/* Zweitrangige Aktion (Bürgschaft) — warm abgesetzt: Pflaumentext auf Weiß, Terrakotta-Rand. */
+.knopf--zweit { color: var(--text); background: var(--flaeche); border-color: var(--terrakotta); }
+
+/* Eingabe-Feld hinter einem nativen <details> verstecken (kein JS): die <summary> ist der
+   „aufklappen"-Knopf, zugeklappt zeigt sie den Stand. Nach dem Speichern rendert der Block
+   zugeklappt + die „Gespeichert ✓"-Zeile darüber. */
+.bearbeiten { margin-top: 0.9rem; }
+.bearbeiten[open] { padding-bottom: 0.2rem; }
+.bearbeiten__knopf {
+  display: block;              /* Text fließt normal (kein flex-Umbruch mitten im Wort) */
+  min-height: var(--ziel);
+  padding: 0.6rem 0.9rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--feld-bg);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  cursor: pointer;
+  list-style: none;            /* Standard-Dreieck weg (Firefox/Chrome) */
+}
+.bearbeiten__knopf::-webkit-details-marker { display: none; }
+.bearbeiten__knopf::before { content: "✎ "; color: var(--wald); }   /* Stift = „ändern"; reine Deko */
+.bearbeiten[open] .bearbeiten__knopf::before { content: "▾ "; }
+.bearbeiten__knopf:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+
+/* „Gespeichert ✓"-Rückmeldung (role=status) — kräftiges Waldgrün auf der weißen Karte (≈ 8:1),
+   Bedeutung steht im Text (Häkchen), nicht allein in der Farbe (§17). */
+.gespeichert {
+  margin: 0.6rem 0 0;
+  font-weight: 600;
+  color: var(--wald);
+}
+
+/* Deckungs-/Bürgschafts-Zeilen (§7) — nur Text, keine Sicherheits-Farbskala. */
+.posten__gedeckt { margin: 0.2rem 0 0; }
+.posten__buerg, .posten__buerg-aktiv { margin: 0.15rem 0 0; }
+
+/* Feier-Anzeige bei voller Deckung / Fülle (NS) — warmes Waldgrün, keine Sicherheitsfarbe. */
+.posten__feier {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.7rem;
+  background: hsl(120 30% 95%);          /* zarter Salbei-Schimmer */
+  border-radius: var(--radius);
+  color: var(--wald);
+  font-weight: 600;
+}
+.posten__feier span { font-size: 1.15rem; }
+.posten__feier--fuelle {
+  font-size: 1.05rem;
+  background: hsl(120 34% 92%);
+}
+.posten__feier--fuelle span { font-size: 1.4rem; }
+.regler { margin-top: 1.3rem; }
+.regler__titel { margin-bottom: 0.4rem; }
+
+.liste { margin: 0; padding-left: 1.2rem; }
+.liste li { margin: 0.3rem 0; }
+
+/* Inhaltsseiten-Navigation: die benannten Seiten (Anreise/Programm …) als warme,
+   umbrechende Link-Reihe über der Übersicht. Berührungsziele ≥ var(--ziel), AA-Kontrast wie die
+   übrigen Links (abgedunkelte Terrakotta auf Creme). */
+.seiten-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.25rem; }
+.seiten-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ziel);
+  padding: 0.35rem 0.8rem;
+  color: var(--knopf-bg);
+  text-decoration: none;
+  background: var(--feld-bg);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+}
+.seiten-nav__link:hover { text-decoration: underline; }
+.seiten-nav__link:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+
+/* Admin: Verwaltung der eigenen Seiten — je Eintrag Titel + Pfad, Bearbeiten (natives <details>,
+   s. .bearbeiten oben) und Löschen. Aufzählungspunkte weg (es ist eine Karten-artige Liste). */
+.seiten-verwaltung { list-style: none; padding-left: 0; }
+.seiten-verwaltung__eintrag {
+  margin: 0.6rem 0;
+  padding: 0.6rem 0;
+  border-top: 1px dashed var(--linie);
+}
+.seiten-verwaltung__kopf { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+.seiten-verwaltung__loeschen { margin-top: 0.5rem; }
+
+/* Handy-freundliches Weitergabe-Feld statt <code>-Block. Read-only-Input (markiert
+   sich onfocus selbst) + optionaler „Kopieren"-Knopf (JS-Verbesserung), in einer Zeile, am
+   Handy umbrechend. Optik wie ein normales Feld (Sand-Rahmen, warme Füllung, Radius). */
+.link-weitergabe { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: stretch; }
+.link-weitergabe__feld {
+  flex: 1 1 14rem;
+  min-height: var(--ziel);
+  padding: 0.5rem 0.7rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--feld-bg);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+}
+.link-weitergabe__feld:focus-visible { outline: 3px solid var(--fokus); outline-offset: 1px; }
+
+/* --- (?)-Erklärsystem — modaler Dialog + (?)-Hilfe ----------------------------------------
+   Auf die warme Palette geeicht: das Hilfefenster ist eine
+   weiße Karte (Radius ~1rem, weiche Schatten) auf gedämpftem Backdrop — keine Orange-/
+   Sicherheitsfarbe. Natives <dialog> (kein CDN/Polyfill — KONZEPT §17): Fokus-Falle, ESC,
+   aria-modal, Backdrop bringt das Element selbst mit; dialog.js öffnet/füllt nur.
+   Bewusst OHNE Öffnen-Animation (Grundsatz „keine Animation"; reduced-motion trivial). */
+.dialog {
+  /* Das <dialog>-Element selbst trägt KEIN Padding — der sichtbare Panel ist .dialog__rahmen.
+     So ist ein Klick aufs Element = Backdrop-Klick (dialog.js schließt dann). */
+  padding: 0;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-karte);
+  background: var(--flaeche);
+  color: var(--text);
+  max-width: min(34rem, calc(100vw - 2rem));
+  width: 100%;
+  box-shadow: 0 0.5rem 2rem hsl(20 30% 20% / 0.25);
+}
+.dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.dialog__rahmen { padding: 1.25rem; }
+.dialog__kopf {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+.dialog__titel { margin: 0; font-size: 1.15rem; }
+/* Schließen-× — schlichter Icon-Knopf, volle Tastfläche (≥44px). */
+.dialog__schliessen {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--ziel); height: var(--ziel);
+  margin: -0.4rem -0.4rem 0 0;        /* optisch an die Ecke ziehen, Tastfläche bleibt groß */
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent; color: var(--text);
+  cursor: pointer;
+}
+.dialog__schliessen:hover { background: var(--feld-bg); }
+.dialog__schliessen:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+.dialog__koerper > :first-child { margin-top: 0; }
+.dialog__koerper > :last-child { margin-bottom: 0; }
+
+/* (?)-Symbol: kleiner runder Icon-Knopf hinter einem Begriff; öffnet den geteilten Hilfe-Dialog.
+   Dezent (Pflaumengrau), aber mit klarem Fokus-Ring. */
+.hilfe-wrap { display: inline-flex; vertical-align: baseline; }
+.hilfe {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.6rem; height: 1.6rem; padding: 0;
+  margin-inline-start: 0.15rem;
+  border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted);
+  cursor: pointer; opacity: 0.85;
+  line-height: 0;
+}
+.hilfe:hover { opacity: 1; color: var(--text); }
+.hilfe:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; opacity: 1; color: var(--text); }
+
+/* --- Darstellungs-Wahl (Theme) — Wizard + Verwaltung -------------------------------------
+   Eine Radiogruppe als zwei antippbare Karten (das ganze <label> ist Klickfläche, ≥ 44 px).
+   Die Radios bleiben NATIV sichtbar (kein Verstecken — Tastatur/Screenreader-sicher, und der
+   Haken ist nicht allein durch Farbe erkennbar). Die kleinen Farb-Muster sind reine Deko
+   (aria-hidden) und zeigen die Palette des jeweiligen Themes UNABHÄNGIG vom gerade aktiven. */
+.theme-wahl { border: 0; padding: 0; margin: 0.9rem 0 0; }
+.theme-wahl__legende { font-weight: 600; padding: 0; margin-bottom: 0.35rem; }
+.theme-wahl__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: var(--ziel);
+  margin-top: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--feld-bg);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.theme-wahl__option:has(input:checked) { border-color: var(--fokus); border-width: 2px; padding: calc(0.7rem - 1px) calc(0.9rem - 1px); }
+.theme-wahl__option:has(input:focus-visible) { outline: 3px solid var(--fokus); outline-offset: 2px; }
+.theme-wahl__radio { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; accent-color: var(--fokus); flex: 0 0 auto; }
+.theme-wahl__name { font-weight: 600; }
+.theme-wahl__muster { display: inline-flex; gap: 0.25rem; margin-left: 0.4rem; vertical-align: baseline; }
+.theme-wahl__farbe { width: 0.85rem; height: 0.85rem; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.25); display: inline-block; }
+/* Die Muster-Farben sind FESTE Werte (nicht die Rollen-Tokens): sie zeigen das jeweilige
+   Theme, egal welches gerade aktiv ist. */
+.theme-wahl__farbe--klassisch-1 { background: hsl(14 62% 43%); }   /* Terrakotta */
+.theme-wahl__farbe--klassisch-2 { background: hsl(42 27% 97%); }   /* Creme */
+.theme-wahl__farbe--klassisch-3 { background: hsl(120 17% 56%); }  /* Salbei */
+.theme-wahl__farbe--waldtal-1 { background: #336a43; }             /* Waldgrün */
+.theme-wahl__farbe--waldtal-2 { background: #f8f0dc; }             /* Pergament */
+.theme-wahl__farbe--waldtal-3 { background: #eab63a; }             /* Sonnen-Gold */
+
+/* Mehrzeilige Eingabe (Admin-Pflege der Ankommens-Texte) — erbt die Feld-Optik, voll breit. */
+.feld__textarea { width: 100%; min-height: 5rem; resize: vertical; line-height: 1.45; margin-bottom: 0.6rem; }
+
+/* --- Ankommens-/Onboarding-Seite --------------------------------------------------------------
+   Der Hero ist ein pastellig-oranges Panel (--buehne), auf dem die weißen Strich-Figuren
+   stehen. Die Aufbau-Zeichnung ist die einzige Animation — hinter prefers-reduced-motion
+   gegated. */
+.ankommen { max-width: 34rem; margin-inline: auto; }
+
+/* Hero-Bühne: warmes Pastell-Panel, weiche Karte; trägt die weißen Striche. */
+.ankommen__buehne {
+  background: var(--buehne);
+  border-radius: var(--radius-karte);
+  box-shadow: var(--schatten);
+  padding: 1.25rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.ankommen__buehne:empty { min-height: 0; padding: 0; }
+
+.ankommen__strichbild {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  margin: 0 auto;
+}
+/* Farb-Deko im Strichbild-Partial (Sonne/Blumen/Dach-Fläche) ist nur fürs Waldtal-Theme gedacht
+   — hier standardmäßig unsichtbar, damit „klassisch" exakt die bisherige, monochrome
+   Grundgestaltung bleibt (waldtal.css blendet sie wieder ein). */
+.strichbild__sonne, .strichbild__sonnenstrahlen, .strichbild__blumen, .strichbild__dach {
+  display: none;
+}
+.ankommen__strichbild .zug {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;   /* runde Enden — Menschen, Wärme statt technische Kante */
+  stroke-linejoin: round;
+  stroke-dasharray: 1;      /* pathLength="1" → ein Strich deckt den ganzen Pfad */
+  stroke-dashoffset: 1;     /* Startzustand: „weggeschoben" = unsichtbar */
+  animation: ankommen-zeichnen .85s ease forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes ankommen-zeichnen { to { stroke-dashoffset: 0; } }
+/* Pflicht (§17): bei reduzierter Bewegung kein „Malen" — die fertige Zeichnung steht sofort da. */
+@media (prefers-reduced-motion: reduce) {
+  .ankommen__strichbild .zug { animation: none; stroke-dashoffset: 0; }
+}
+
+.ankommen__titel { margin-top: 0; }
+.ankommen__intro { font-size: 1.1rem; margin: 0.5rem 0 1.25rem; }
+.ankommen__text { margin-bottom: 1.25rem; }
+.ankommen__text p { margin: 0 0 0.75rem; }
+.ankommen__links { margin: 0 0 1.25rem; padding-left: 1.2rem; }
+.ankommen__links li { margin: 0.3rem 0; word-break: break-word; }
+.ankommen__links a { color: var(--knopf-bg); }   /* abgedunkelte Terrakotta — ≥ 4,5:1 auf Creme */
+.ankommen__kontakt { margin: 1rem 0 1.5rem; }
+.ankommen__kontakt .icon { vertical-align: -0.15em; }
+
+.ankommen__form { margin: 0; }
+/* Abschluss-Knopf — die EINE klare Aktion: groß, voll breit, primäre Knopf-Optik. */
+.ankommen__knopf {
+  display: block;
+  width: 100%;
+  min-height: var(--ziel);
+  padding: 0.8rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--knopf-text);
+  background: var(--knopf-bg);
+  border: 1px solid var(--knopf-bg);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+}
+.ankommen__knopf:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }

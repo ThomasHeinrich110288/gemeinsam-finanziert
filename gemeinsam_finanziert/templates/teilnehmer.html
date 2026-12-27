@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_hilfetexte.html" import hilfetext %}
+{% block title %}{{ sicht.projekt.titel if sicht.projekt else "gemeinsam finanziert" }}{% endblock %}
+
+{% block kopf_extra %}
+  {# Jederzeit zurück ins Ankommen (Begrüßung + Projekt-Texte). #}
+  <a class="kopf-link" href="/ankommen">{{ t("Ankommensseite", "Welcome page") }}</a>
+  {% if sicht.ist_oberadmin %}<a class="kopf-link" href="/admin">{{ t("Verwaltung", "Administration") }}</a>{% endif %}
+  {# Bewusst kein „abmelden"-Link — im Link-Modell IST der Link die Identität,
+     abmelden verwirrt mehr als es nützt (die Route bleibt still erreichbar, ohne UI). #}
+{% endblock %}
+
+{% block content %}
+  <section class="begruessung">
+    <h1>{{ t("Hallo", "Hello") }} {{ sicht.zugang.name or "" }}</h1>
+    {% if sicht.projekt %}<p class="muted">{{ sicht.projekt.titel }}</p>{% endif %}
+  </section>
+
+  {# Inhaltsseiten-Navigation: Links zu den benannten Seiten (Anreise/Programm …).
+     Nur sichtbar, wenn der Oberadmin welche angelegt hat. #}
+  {% set seiten = sicht.seiten %}
+  {% include "_seiten_nav.html" %}
+
+  {% include "_summary.html" %}
+  <p class="muted">{{ t("Die Beiträge zeigen den aktuellen Stand. Änderungen können sie verschieben. Die App bucht kein Geld ab.", "Contributions are recalculated when entries change. No money is transferred here.") }}</p>
+
+  {% if sicht.posten %}
+    {# „Gespeichert ✓"-Flash ohne JS: nur am gerade gespeicherten Posten setzen (routes.startseite). #}
+    {% set _g_id = gespeichert_posten_id | default(none) %}
+    {% set _g_feld = gespeichert_feld | default(none) %}
+    {% for p in sicht.posten %}
+      {% set gespeichert = _g_feld if p.id == _g_id else none %}
+      {% include "_posten.html" %}
+    {% endfor %}
+  {% else %}
+    <section class="karte">
+      <p class="muted">{{ t("Es gibt noch keine Posten.", "No items yet.") }}</p>
+    </section>
+  {% endif %}
+{% endblock %}

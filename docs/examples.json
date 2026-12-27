@@ -1,0 +1,12 @@
+[
+  {"id":"collect","grid":5,"target":null,"pledges":[2000,0],"guarantees":[0,0],"base":[0,0],"extra":[0,0],"gap":null},
+  {"id":"free","grid":5,"target":0,"pledges":[2000,0],"guarantees":[0,0],"base":[0,0],"extra":[0,0],"gap":0},
+  {"id":"exact","grid":5,"target":103,"pledges":[51,52],"guarantees":[100,0],"base":[51,52],"extra":[0,0],"gap":0},
+  {"id":"tie","grid":5,"target":10000,"pledges":[5000,5000,5000],"guarantees":[0,0,0],"base":[3500,3500,3000],"extra":[0,0,0],"gap":0},
+  {"id":"smaller-grid","grid":5,"target":1500,"pledges":[0,400,400,400,400],"guarantees":[0,0,0,0,0],"base":[0,400,400,400,300],"extra":[0,0,0,0,0],"gap":0},
+  {"id":"cents","grid":1,"target":1501,"pledges":[0,400,400,400,400],"guarantees":[0,0,0,0,0],"base":[0,376,375,375,375],"extra":[0,0,0,0,0],"gap":0},
+  {"id":"second","grid":5,"target":30000,"pledges":[20000,0,0],"guarantees":[0,18000,2000],"base":[20000,0,0],"extra":[0,9000,1000],"gap":0},
+  {"id":"short","grid":5,"target":30000,"pledges":[20000,0,0],"guarantees":[0,1800,2000],"base":[20000,0,0],"extra":[0,1800,2000],"gap":6200},
+  {"id":"both","grid":5,"target":10000,"pledges":[2000,2000,2000,2000],"guarantees":[4000,0,0,0],"base":[2000,2000,2000,2000],"extra":[2000,0,0,0],"gap":0},
+  {"id":"only-guarantees","grid":1,"target":101,"pledges":[0,0],"guarantees":[100,100],"base":[0,0],"extra":[51,50],"gap":0}
+]

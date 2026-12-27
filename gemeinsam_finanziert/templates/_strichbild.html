@@ -1,0 +1,45 @@
+{#- Strichbild für die Ankommens-Bühne: hand-geschriebenes SVG, das zeigt „was ist das Projekt überhaupt": eine Gemeinschaft (drei
+    Strich-Figuren, die sich an den Händen halten) trägt zusammen ein Zuhause / eine Struktur.
+    Weiß auf pastellig-orangem Panel, gezeichnet per reinem CSS — stroke-dashoffset-
+    „Draw" mit pathLength="1" (kein JS, keine Library, kein Fremd-Asset). Dekorativ: das aria-hidden
+    trägt schon der Bühnen-Container, focusable="false" hält die Figur aus der Tab-Reihenfolge. Die
+    --d-Werte staffeln das Entstehen (erst der Boden, dann das Haus, dann die Figuren von links nach
+    rechts); bei `prefers-reduced-motion` steht alles sofort fertig (CSS). -#}
+<svg class="ankommen__strichbild" viewBox="0 0 320 200" focusable="false"
+     xmlns="http://www.w3.org/2000/svg">
+  {# Farbige Deko im Waldtal-Theme: Sonne + ein paar Blumen am Boden — reine Fläche, KEIN
+     stroke-dashoffset-„Zug" (die Zeichnung bleibt bei den Strich-Figuren; hier nur zusätzliche
+     Farbe, damit die Bühne nicht rein monochrom bleibt). Fest sichtbar, keine Animation. #}
+  <circle class="strichbild__sonne" cx="272" cy="38" r="20" fill="#f0c869"/>
+  <g class="strichbild__sonnenstrahlen" stroke="#f0c869" stroke-width="3" stroke-linecap="round" opacity="0.85">
+    <path d="M272 6 L272 -2"/><path d="M272 70 L272 78"/>
+    <path d="M240 38 L232 38"/><path d="M304 38 L312 38"/>
+    <path d="M249 15 L243 9"/><path d="M295 61 L301 67"/>
+    <path d="M295 15 L301 9"/><path d="M249 61 L243 67"/>
+  </g>
+  <g class="strichbild__blumen">
+    <path d="M58 180 L58 168" stroke="#438453" stroke-width="2" fill="none"/>
+    <circle cx="58" cy="164" r="5" fill="#d9553a"/>
+    <path d="M254 180 L254 166" stroke="#438453" stroke-width="2" fill="none"/>
+    <circle cx="254" cy="162" r="5" fill="#eab63a"/>
+    <path d="M204 180 L204 170" stroke="#438453" stroke-width="2" fill="none"/>
+    <circle cx="204" cy="167" r="4" fill="#f0c869"/>
+  </g>
+  {# Boden — die gemeinsame Grundlage #}
+  <path class="zug" style="--d:0s"    pathLength="1" d="M 40 180 L 280 180"/>
+  {# Das gemeinsame Zuhause / die getragene Struktur — Fläche zuerst (Farbe), Strich darüber #}
+  <path class="strichbild__dach" d="M 132 96 L 132 60 L 160 36 L 188 60 L 188 96 Z" fill="#d9553a" opacity="0.9"/>
+  <path class="zug" style="--d:.2s"   pathLength="1" d="M 132 96 L 132 60 L 160 36 L 188 60 L 188 96 Z"/>
+  {# Figur links: Kopf · Rumpf+Beine · Arme (Außen-Arm offen, Innen-Hand reicht zur Mitte) #}
+  <circle class="zug" style="--d:.5s"   pathLength="1" cx="96" cy="120" r="10"/>
+  <path   class="zug" style="--d:.6s"   pathLength="1" d="M 96 130 L 96 158 L 84 178 M 96 158 L 108 178"/>
+  <path   class="zug" style="--d:.75s"  pathLength="1" d="M 74 120 L 96 138 L 128 146"/>
+  {# Figur Mitte: hält links und rechts an der Hand #}
+  <circle class="zug" style="--d:.8s"   pathLength="1" cx="160" cy="120" r="10"/>
+  <path   class="zug" style="--d:.9s"   pathLength="1" d="M 160 130 L 160 158 L 148 178 M 160 158 L 172 178"/>
+  <path   class="zug" style="--d:1.05s" pathLength="1" d="M 128 146 L 160 138 L 192 146"/>
+  {# Figur rechts #}
+  <circle class="zug" style="--d:1.1s"  pathLength="1" cx="224" cy="120" r="10"/>
+  <path   class="zug" style="--d:1.2s"  pathLength="1" d="M 224 130 L 224 158 L 212 178 M 224 158 L 236 178"/>
+  <path   class="zug" style="--d:1.35s" pathLength="1" d="M 192 146 L 224 138 L 246 120"/>
+</svg>

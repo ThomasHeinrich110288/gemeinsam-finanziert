@@ -1,0 +1,68 @@
+{# Basis-Layout — bewusst minimal: mobile-first, keine Farbskala, sparsame Animation,
+   server-gerendert ohne JS lauffähig. HTMX wird nur als VERBESSERUNG geladen (defer, vendort,
+   kein CDN — KONZEPT §17); ohne JS funktioniert jede Aktion über das normale Formular.
+
+   `theme` kommt aus dem Context-Processor (templating._theme_kontext): die im Wizard/der
+   Verwaltung gewählte Darstellung. „waldtal" lädt zusätzlich waldtal.css (Token-Overrides +
+   Material-Schicht NACH app.css); „klassisch" bleibt exakt die Grundgestaltung. #}
+<!doctype html>
+<html lang="{{ lang }}" data-theme="{{ theme | default('klassisch') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}gemeinsam finanziert{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  {% if theme | default('klassisch') == "waldtal" %}
+    <link rel="stylesheet" href="/static/waldtal.css">
+  {% endif %}
+  {# HTMX nur als Verbesserung (Live-Update ohne Reload). Ohne dieses Skript bleibt alles
+     bedienbar — die Formulare posten normal und die Seite lädt neu. #}
+  <script src="/static/vendor/htmx.min.js" defer></script>
+  {# (?)-Hilfe-Controller (natives <dialog>, kein CDN — KONZEPT §17). Reine
+     Verbesserung: ohne JS schließt der Dialog über das × (<form method="dialog">) und ESC. #}
+  <script src="/static/dialog.js" defer></script>
+  <noscript><style>.hilfe-wrap { display: none !important; }</style></noscript>
+</head>
+<body>
+  {% if theme | default('klassisch') == "waldtal" %}
+    {# Ambient-Deko (Glühwürmchen/Blätter) — HINTER allem (negativer Stapel-Index in
+       waldtal.css), rein dekorativ, Bewegung nur bei erlaubter Reduktion (s. Partial). #}
+    {% include "_atmosphaere.html" %}
+  {% endif %}
+  {# Skip-Link (§17): erster Tab-Stopp, springt am Kopf vorbei zum Inhalt. #}
+  <a class="skip-link" href="#inhalt">{{ t("Zum Inhalt springen", "Skip to content") }}</a>
+  <header class="kopf">
+    <span class="marke">gemeinsam finanziert</span>
+    {% if not neuer_link and not link and request.method == 'GET' %}
+      <a class="kopf-link" lang="{{ t('en', 'de') }}" href="?lang={{ t('en','de') }}">{{ t('English', 'Deutsch') }}</a>
+    {% endif %}
+    {% block kopf_extra %}{% endblock %}
+  </header>
+  {% if theme | default('klassisch') == "waldtal" %}
+    {# Ranken-Trenner unter dem Kopf — reine Deko (aria-hidden im Partial). #}
+    {% include "_ranken_trenner.html" %}
+  {% endif %}
+  <main class="huelle" id="inhalt">
+    {% block content %}{% endblock %}
+  </main>
+
+  {# EIN geteilter Hilfe-Dialog für alle (?)-Symbole. `dialog.js` füllt Titel +
+     Körper aus dem angeklickten (?) (dessen <template>) und öffnet ihn — so braucht kein einzelnes
+     (?) eine eigene Dialog-Instanz (skaliert für „neben jedem Begriff"). Das native <dialog> bringt
+     Fokus-Falle/ESC/Backdrop selbst mit; das × schließt via `method="dialog"` auch ohne JS. #}
+  <dialog id="app-hilfe" class="dialog dialog--hilfe" aria-labelledby="app-hilfe-titel">
+    <div class="dialog__rahmen">
+      <form method="dialog" class="dialog__kopf">
+        <h2 class="dialog__titel" id="app-hilfe-titel">{{ t("Hilfe","Help") }}</h2>
+        <button type="submit" class="dialog__schliessen" data-dialog-close
+                aria-label="{{ t('Schließen','Close') }}">{{ icon("x", 20) }}</button>
+      </form>
+      <div class="dialog__koerper" id="app-hilfe-koerper"></div>
+    </div>
+  </dialog>
+
+  {# Optionale Seiten-Skripte (Progressive Enhancement, defer, vendort — KONZEPT §17). Leer, außer
+     eine Seite legt eine Verbesserung nach (z. B. „Kopieren" des Weitergabe-Links). #}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

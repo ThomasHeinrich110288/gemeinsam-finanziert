@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ projekt.titel if projekt else "gemeinsam finanziert" }} {{ t("· Willkommen", "· Welcome") }}{% endblock %}
+
+{#- Ankommens-Seite: EINE Seite, **keine** Identitäts-/Link-Frage (der Name steckt im Link, §8).
+    Aufbau: Hero (weiße Strich-Figuren auf pastellig-orangem Panel) + warme Begrüßung +
+    Projekt-Beschreibung/Infos/Kontakt (_projekt_texte.html) + ein Knopf „Zur Übersicht"
+    (POST /ankommen/abschluss → setzt onboarding_fertig). Bevor es um Geld geht, soll
+    Sicherheit über das *Was* entstehen. Die Aufbau-Animation des Strichbilds ist hinter
+    prefers-reduced-motion gegated. -#}
+{% block content %}
+  <section class="ankommen">
+    {# Hero: weiße Strich-Figuren auf pastellig-orangem Panel. Dekorativ → aria-hidden. #}
+    <div class="ankommen__buehne" aria-hidden="true">
+      {% include "_strichbild.html" %}
+    </div>
+
+    <h1 class="ankommen__titel">{{ t("Hallo", "Hello") }} {{ zugang.name or "" }}{{ t(", schön, dass du da bist!", ", welcome!") }}</h1>
+    <p class="ankommen__intro">{{ t("Hier tragt ihr die Posten dieses Vorhabens", "Your group covers the costs of this project") }} <strong>{{ t("gemeinsam", "together") }}</strong>{{ t(". Du sagst für jeden Posten, wie viel du", ". For each item, enter the") }} <strong>{{ t("höchstens", "maximum") }}</strong> {{ t("geben würdest. Du kannst deine Bereitschaft später ändern. Hier erfährst du, worum es geht.", "you are willing to contribute. You can change your pledge later. Here is what the project is about.") }}</p>
+
+    {% include "_projekt_texte.html" %}
+
+    {# Schlanker Abschluss: EIN Knopf, kein Link-/Namensfeld. Normales POST (ohne JS lauffähig). #}
+    <form method="post" action="/ankommen/abschluss" class="ankommen__form">
+      <button type="submit" class="ankommen__knopf">{{ t("Zur Übersicht", "Go to overview") }}</button>
+    </form>
+  </section>
+{% endblock %}

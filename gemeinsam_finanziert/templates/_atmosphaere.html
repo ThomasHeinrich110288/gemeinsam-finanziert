@@ -1,0 +1,22 @@
+{#- Atmosphäre (Theme „Waldtal"): Glühwürmchen + fallende Blätter als Ambient-Deko über der
+    ganzen Seite — Übersetzung der ambient particles aus dem Waldtal-Design-System, die beim
+    ersten Übersetzen (waldtal.css, s. Kopfkommentar) aus Vorsicht gestrichen wurden. Jetzt
+    zurückgeholt, aber sauber gegated: `position: fixed` HINTER dem Inhalt (negativer
+    Stapel-Index, waldtal.css), rein dekorativ (aria-hidden, pointer-events: none), und die
+    Bewegung selbst lebt komplett im `prefers-reduced-motion: no-preference`-Block von
+    waldtal.css — ohne den steht hier nur ein ruhiges Bild (keine Animation = kein Verstoß
+    gegen §17). Feste Positionen/Farben (Deko folgt dem Theme, nicht den Rollen-Tokens). -#}
+<div class="atmosphaere" aria-hidden="true">
+  <svg class="atmosphaere__blaetter" viewBox="0 0 100 100" preserveAspectRatio="none"
+       focusable="false" role="presentation">
+    <path class="blatt-fall blatt-fall--1" d="M0 0 q -3 -4 1 -6 q 3 3 -1 6 Z" fill="#5c9e68"/>
+    <path class="blatt-fall blatt-fall--2" d="M0 0 q -3 -4 1 -6 q 3 3 -1 6 Z" fill="#eab63a"/>
+    <path class="blatt-fall blatt-fall--3" d="M0 0 q -3 -4 1 -6 q 3 3 -1 6 Z" fill="#d9553a"/>
+    <path class="blatt-fall blatt-fall--4" d="M0 0 q -3 -4 1 -6 q 3 3 -1 6 Z" fill="#438453"/>
+  </svg>
+  <span class="funke funke--1"></span>
+  <span class="funke funke--2"></span>
+  <span class="funke funke--3"></span>
+  <span class="funke funke--4"></span>
+  <span class="funke funke--5"></span>
+</div>

@@ -1,0 +1,88 @@
+{# Übersetzungen erst im Makro auflösen. Importierte Makros werden zwischen Anfragen geteilt. #}
+{%- from "_dialog.html" import hilfe -%}
+
+{%- macro hilfetext(thema) -%}
+{%- if thema == "bereitschaft" -%}
+  {%- call hilfe(t("Was ist Bereitschaft?", "What is a pledge?")) -%}
+    <p>{{ t("Mit deiner Bereitschaft legst du fest, wie viel du höchstens für diesen Posten geben möchtest. Du kannst sie jederzeit ändern oder mit 0 € zurückziehen.",
+            "Your pledge sets the most you want to contribute to this item. You can change it at any time or enter €0 to withdraw it.") }}</p>
+    <p>{{ t("Bei einem Ziel von 45 € und neun Zusagen zu je 10 € entfallen auf jede Person 5 €. Eine zusätzliche Bürgschaft zählt getrennt.",
+            "If the target is €45 and nine people pledge €10 each, each contributes €5. An additional guarantee counts separately.") }}</p>
+  {%- endcall -%}
+
+{%- elif thema == "beitrag" -%}
+  {%- call hilfe(t("Was ist dein Beitrag?", "What is your contribution?")) -%}
+    <p>{{ t("Hier siehst du deinen aktuell berechneten Anteil. Falls deine Bürgschaft gebraucht wird, ist der wirksame Teil schon enthalten.",
+            "This is your currently calculated share. If your guarantee is needed, the amount used is already included.") }}</p>
+    <p>{{ t("Ändern sich das Ziel oder die Zusagen, rechnet die App neu. Sie zieht kein Geld ein.",
+            "The app recalculates when the target or offers change. It never collects money.") }}</p>
+  {%- endcall -%}
+
+{%- elif thema == "gesamtbereitschaft" -%}
+  {%- call hilfe(t("Deine Bereitschaft insgesamt", "Your total commitment")) -%}
+    <p>{{ t("Hier werden deine Bereitschaften und die vollen Beträge deiner hinterlegten Bürgschaften über alle Posten addiert. Dein aktueller Beitrag kann geringer sein.",
+            "This adds up your pledges and the full amounts of your guarantees across all items. Your current contribution may be lower.") }}</p>
+  {%- endcall -%}
+
+{%- elif thema == "fester_beitrag" -%}
+  {%- call hilfe(t("Dein fester Beitrag", "Your base contribution")) -%}
+    <p>{{ t("Diese Summe enthält deine Anteile an Posten, für die die Bereitschaften allein das Ziel erreichen. Sie ist eine Momentaufnahme. Neue Zusagen oder ein anderes Ziel können sie verändern.",
+            "This total includes your shares of items whose targets are met by pledges alone. It is a snapshot. New pledges or a change in the target can change it.") }}</p>
+  {%- endcall -%}
+
+{%- elif thema == "offene_posten" -%}
+  {%- call hilfe(t("Warum eine Spanne?", "Why show a range?")) -%}
+    <p>{{ t("Die Spanne vergleicht zwei Szenarien. Unten zählt nur der aktuelle Basisbetrag. Oben kommt für jeden offenen Posten deine Bereitschaft plus Bürgschaft hinzu, höchstens bis zum jeweiligen Ziel, falls es schon feststeht.",
+            "The range compares two scenarios. The lower figure is your current base contribution. The upper figure adds your pledge and guarantee for each open item, capped at its target if set.") }}</p>
+    <p>{{ t("Als offen zählen hier auch Posten, die nur dank Bürgschaften gedeckt sind. Die Spanne kann sich ändern.",
+            "Items that need guarantees to reach their target also count as open here. The range can change.") }}</p>
+  {%- endcall -%}
+
+{%- elif thema == "rundung" -%}
+  {%- call hilfe(t("Warum so glatte Beträge?", "How does rounding work?")) -%}
+    <p>{{ t("Übersteigen die Bereitschaften das Ziel oder die Bürgschaften die Restlücke, werden die jeweiligen Anteile proportional berechnet und auf 5 € oder 1 € abgerundet. Die übrigen Schritte gehen zuerst an die größten Rundungsreste.",
+            "When pledges exceed the target or guarantees exceed the gap, the corresponding shares are calculated proportionally and rounded down to steps of €5 or €1. Remaining steps go to the largest remainders first.") }}</p>
+    <p>{{ t("Bei Bedarf rechnet die App feiner bis auf den Cent. So geht die Summe auf und die Obergrenze gilt für alle, auch für die Verwaltung.",
+            "The app uses smaller steps down to one cent when needed. This keeps the total exact and respects everyone's limit, including the administrator's.") }}</p>
+  {%- endcall -%}
+
+{%- elif thema == "buergschaft" -%}
+  {%- call hilfe(t("Was ist eine Bürgschaft?", "What is a guarantee?")) -%}
+    <p>{{ t("Eine Bürgschaft gilt zusätzlich zu deiner Bereitschaft. Sie hilft nur, wenn zum Ziel noch Geld fehlt. In einer zweiten Runde verteilt die App diese Lücke im Verhältnis der Bürgschaften, mit denselben Rundungsregeln und höchstens bis zur jeweiligen Grenze.",
+            "A guarantee is extra support on top of your pledge. It only applies if there is a shortfall. In a second round the app shares the gap in proportion to the guarantees, using the same rounding rules and respecting each limit.") }}</p>
+    <p>{{ t("Fehlen 30 € und zwei Personen bürgen für 20 € und 40 €, übernehmen sie 10 € und 20 €. Die Bürgschaften füllen nur bis 100 % des Ziels auf.",
+            "If €30 is missing and two people guarantee €20 and €40, they contribute €10 and €20. Guarantees cover at most 100% of the target.") }}</p>
+    <p>{{ t("Wenn das Ziel sinkt, werden höhere Bürgschaften auf das neue Ziel gekürzt. Wird das Ziel gelöscht, entfallen die Bürgschaften.",
+            "Lowering the target reduces any larger guarantees to the new target. Clearing the target cancels all guarantees for that item.") }}</p>
+  {%- endcall -%}
+
+{%- elif thema == "betrag_K" -%}
+  {%- call hilfe(t("Der feste Betrag", "The target amount")) -%}
+    <p>{{ t("Das Ziel gibt an, wie viel dieser Posten kostet. Ohne Ziel sammelt die Gruppe zunächst Bereitschaften. Sobald ein Ziel feststeht, berechnet die App die Beiträge. Bei 0 € zahlt niemand etwas.",
+            "The target is the cost of this item. Before a target is set, the group can collect pledges. Once it is set, the app calculates contributions. A target of €0 means nobody pays.") }}</p>
+  {%- endcall -%}
+
+{%- elif thema == "gedeckt" -%}
+  {%- call hilfe(t("Was heißt gedeckt?", "What does covered mean?")) -%}
+    <p>{{ t("Die Deckung umfasst Bereitschaften und den benötigten Teil der Bürgschaften bis zum Ziel. Ein Posten ist voll gedeckt, wenn keine Lücke bleibt. Die Anzeige sagt nichts über bereits geleistete Zahlungen aus.",
+            "Coverage includes pledges and the part of guarantees needed to reach the target. An item is fully covered when no shortfall remains. This does not indicate whether anyone has paid.") }}</p>
+  {%- endcall -%}
+
+{%- elif thema == "anonymitaet" -%}
+  {%- call hilfe(t("Wer sieht meinen Betrag?", "Who can see an individual amount?")) -%}
+    <p>{{ t("Die Übersicht zeigt gerundete Summen. Einzelbeträge sind über den jeweiligen persönlichen Link sichtbar. Wer Zugriff auf die Datenbank hat, kann die gespeicherten Angaben lesen.",
+            "The overview shows rounded totals. Personal links reveal the amounts associated with each link. Anyone with database access can read the stored information.") }}</p>
+    <p>{{ t("Besonders in kleinen Gruppen können Änderungen der Summe Rückschlüsse auf einzelne Beträge erlauben.",
+            "Changes in the total can give clues about individual amounts, especially in small groups.") }}</p>
+  {%- endcall -%}
+
+{%- elif thema == "kleingruppen" -%}
+  {%- call hilfe(t("Warum noch keine Summe?", "Why is the total hidden?")) -%}
+    <p>{{ t("Die Summe erscheint erst, wenn genügend Personen für diesen Posten mehr als 0 € zugesagt haben. Die Gruppe legt die Mindestzahl bei der Einrichtung fest. Bürgschaften allein zählen dafür nicht.",
+            "The total appears once enough people have pledged more than €0 for this item. The group sets the minimum count during setup. Guarantees alone do not count.") }}</p>
+  {%- endcall -%}
+
+{%- else -%}
+  <!-- hilfetext: unbekanntes thema „{{ thema }}" -->
+{%- endif -%}
+{%- endmacro -%}

@@ -1,0 +1,37 @@
+{#- Darstellungs-Wahl (Theme) — geteilt vom Einrichtungs-Wizard (einrichten.html) und der
+    Verwaltung (admin.html). Erwartet `theme_gewaehlt` (der vorzuwählende Wert; alles außer
+    "waldtal" ⇒ klassisch vorgewählt). Eine native Radiogruppe in einem <fieldset> mit
+    <legend> (Screenreader lesen die Gruppen-Frage zu jeder Option); das ganze <label> ist
+    Klickfläche. Die Farb-Muster sind reine Deko (aria-hidden) — die Beschreibung steht im Text. -#}
+<fieldset class="theme-wahl">
+  <legend class="theme-wahl__legende">{{ t("Aussehen der Seiten", "Page appearance") }}
+    <span class="muted">{{ t("— gilt für alle, später jederzeit änderbar", "This applies to everyone and can be changed later.") }}</span></legend>
+
+  <label class="theme-wahl__option">
+    <input class="theme-wahl__radio" type="radio" name="theme" value="klassisch"
+           {% if theme_gewaehlt != "waldtal" %}checked{% endif %}>
+    <span>
+      <span class="theme-wahl__name">{{ t("Klassisch", "Classic") }}</span>
+      <span class="theme-wahl__muster" aria-hidden="true">
+        <span class="theme-wahl__farbe theme-wahl__farbe--klassisch-1"></span>
+        <span class="theme-wahl__farbe theme-wahl__farbe--klassisch-2"></span>
+        <span class="theme-wahl__farbe theme-wahl__farbe--klassisch-3"></span>
+      </span>
+      <br><span class="muted">{{ t("Ruhig und hell — die schlichte Grundgestaltung.", "A simple, light design.") }}</span>
+    </span>
+  </label>
+
+  <label class="theme-wahl__option">
+    <input class="theme-wahl__radio" type="radio" name="theme" value="waldtal"
+           {% if theme_gewaehlt == "waldtal" %}checked{% endif %}>
+    <span>
+      <span class="theme-wahl__name">{{ t("Waldtal", "Forest valley") }}</span>
+      <span class="theme-wahl__muster" aria-hidden="true">
+        <span class="theme-wahl__farbe theme-wahl__farbe--waldtal-1"></span>
+        <span class="theme-wahl__farbe theme-wahl__farbe--waldtal-2"></span>
+        <span class="theme-wahl__farbe theme-wahl__farbe--waldtal-3"></span>
+      </span>
+      <br><span class="muted">{{ t("Illustriertes Wald-Design — Pergament, Holzschilder und Ranken.", "An illustrated forest with parchment, wooden signs and vines.") }}</span>
+    </span>
+  </label>
+</fieldset>

@@ -1,0 +1,29 @@
+{#- Anzeige der Projekt-Texte auf der Ankommens-Seite: Beschreibung (Absätze),
+    Infos/Links, Kontakt. **Nur Anzeige** — gepflegt wird im Admin (`/admin`).
+    Alles autoescaped (§19). `absaetze`/`links` schneidet die Route in
+    Python (testbar). Links werden nur dann als <a> gerendert, wenn die Zeile mit http(s) beginnt —
+    sonst als reiner Text (kein `javascript:`-Vektor, §19). -#}
+{% if absaetze %}
+  <div class="ankommen__text">
+    {% for absatz in absaetze %}<p>{{ absatz }}</p>{% endfor %}
+  </div>
+{% endif %}
+
+{% if links %}
+  <ul class="ankommen__links">
+    {% for zeile in links %}
+      <li>
+        {%- if zeile.startswith("http://") or zeile.startswith("https://") -%}
+          <a href="{{ zeile }}" rel="noopener noreferrer">{{ zeile }}</a>
+        {%- else -%}
+          {{ zeile }}
+        {%- endif -%}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% if projekt and projekt.kontakt %}
+  <p class="ankommen__kontakt">{{ icon("circle-help", 16) }} {{ t("Fragen? Wende dich gern an", "Questions? Contact") }}
+    <strong>{{ projekt.kontakt }}</strong></p>
+{% endif %}

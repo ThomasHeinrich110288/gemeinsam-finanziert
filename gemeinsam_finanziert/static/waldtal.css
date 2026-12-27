@@ -1,0 +1,398 @@
+/* Waldtal. Local typefaces and CSS gradients. */
+/* ---- Schriften (lokal, variable fonts, latin — static/fonts/LIZENZ.md) ------------------- */
+@font-face {
+  font-family: "Baloo 2";
+  src: url("/static/fonts/baloo-2.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("/static/fonts/nunito.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("/static/fonts/caveat.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ---- Waldtal-Palette (Design-Tokens, unverändert übernommen) ---- */
+  --w-green-100: #e1f0e0;
+  --w-green-400: #5c9e68;   /* nur Deko (Blätter) — NICHT als Text-/Knopf-Grund */
+  --w-green-500: #438453;
+  --w-green-600: #336a43;
+  --w-green-700: #295536;
+  --w-green-800: #1f4029;
+  --w-green-900: #17301f;
+  --w-brown-300: #c69c72;
+  --w-brown-400: #ab7a52;
+  --w-brown-600: #74492e;
+  --w-brown-700: #5a3924;
+  --w-brown-800: #40291a;
+  --w-brown-900: #2c1e14;
+  --w-cream-100: #fefcf8;
+  --w-cream-200: #fdfaf3;
+  --w-cream-300: #fcf8ee;
+  --w-cream-400: #faf4e5;
+  --w-cream-500: #f8f0dc;
+  --w-cream-600: #f4e9cd;
+  --w-cream-700: #eee0bd;
+  --w-cream-900: #d8c79c;
+  --w-gold-100: #fdf4de;
+  --w-gold-400: #f0c869;
+  --w-gold-500: #eab63a;
+  --w-gold-700: #b3821a;
+  --w-gold-800: #93690f;
+  --w-teal-700: #2b625f;
+  --w-berry-500: #d9553a;
+  --w-berry-700: #9c3626;
+  --w-ink-900: #23241d;
+  --w-ink-500: #5f6150;
+
+  /* ---- Rollen-Tokens von app.css überschreiben (bestehende Klassen erben) ---- */
+  --terrakotta: var(--w-gold-500);      /* Akzentränder → Sonnenstrahl-Gold */
+  --salbei: var(--w-green-400);
+  --wald: var(--w-green-800);
+  --sand: var(--w-cream-900);
+  --seite: var(--w-cream-500);          /* Pergament statt Creme-Weiß */
+  --flaeche: var(--w-cream-300);
+  --text: var(--w-ink-900);             /* auf Pergament ≈ 13,8:1 */
+  --muted: var(--w-ink-500);            /* ≈ 5,6:1 auf Seite, 6,0:1 auf Karte (AA auch klein) */
+  --linie: var(--w-brown-300);
+  --feld-bg: var(--w-cream-600);
+  --knopf-bg: var(--w-green-700);       /* Fallback (Planke unten übernimmt) */
+  --knopf-text: var(--w-cream-100);
+  --fokus: var(--w-green-800);          /* ≈ 10:1 auf Pergament */
+  --buehne: var(--w-green-700);         /* Strichbild: weiße Striche im Blätterdach */
+  --radius: 12px;
+  --radius-karte: 20px;
+  --schatten: 0 2px 0 rgba(90, 57, 36, 0.18), 0 8px 16px rgba(44, 30, 20, 0.12);
+
+  /* ---- Materialien (tokens/rpg.css des Designs; Knopf-Planken AA-abgedunkelt) ---- */
+  --w-plank-gruen: linear-gradient(180deg, var(--w-green-600), var(--w-green-700) 45%, var(--w-green-800));
+  --w-plank-braun: linear-gradient(180deg, var(--w-brown-600), var(--w-brown-700) 50%, var(--w-brown-800));
+  --w-maserung: repeating-linear-gradient(93deg,
+      rgba(44, 30, 20, 0.08) 0 2px, transparent 2px 11px,
+      rgba(44, 30, 20, 0.05) 11px 13px, transparent 13px 23px);
+  --w-holzkante: inset 0 2px 0 rgba(254, 252, 248, 0.28), inset 0 -3px 0 rgba(44, 30, 20, 0.30);
+  --w-holzwurf: 0 3px 0 var(--w-green-900), 0 7px 12px rgba(44, 30, 20, 0.30);
+  --w-holzwurf-braun: 0 3px 0 var(--w-brown-900), 0 7px 12px rgba(44, 30, 20, 0.30);
+  --w-pergament: radial-gradient(120% 90% at 30% 12%,
+      var(--w-cream-200) 0%, var(--w-cream-400) 48%, var(--w-cream-600) 100%);
+  --w-pergament-flecken: radial-gradient(38% 30% at 78% 20%, rgba(216, 199, 156, 0.35) 0%, transparent 100%),
+      radial-gradient(45% 38% at 12% 85%, rgba(216, 199, 156, 0.30) 0%, transparent 100%);
+  --w-pergament-kante: inset 0 0 0 2px rgba(90, 57, 36, 0.22), inset 0 0 24px rgba(143, 92, 58, 0.14),
+      0 4px 0 rgba(90, 57, 36, 0.28), 0 10px 16px rgba(44, 30, 20, 0.18);
+  --w-kerbe: inset 0 3px 6px rgba(90, 57, 36, 0.22), inset 0 -1px 0 rgba(254, 252, 248, 0.7);
+  /* Organische Radien: handgeschnitten, nie maschinen-perfekt */
+  --w-radius-organisch-sm: 14px 17px 15px 18px / 17px 14px 18px 15px;
+  --w-radius-organisch-md: 22px 26px 21px 27px / 26px 21px 27px 22px;
+  /* Blattform für Chips: zwei runde, zwei knappe Ecken */
+  --w-radius-blatt: 4px 16px 4px 16px;
+}
+
+/* ---- Typografie: Baloo 2 (Schilder/Titel), Nunito (Fließtext), Caveat (Feier-Akzent) ------ */
+body {
+  font-family: "Nunito", system-ui, "Trebuchet MS", sans-serif;
+  background:
+    radial-gradient(130% 70% at 50% -10%, rgba(240, 200, 105, 0.22) 0%, transparent 55%),
+    radial-gradient(100% 60% at 100% 110%, rgba(92, 158, 104, 0.20) 0%, transparent 60%),
+    radial-gradient(100% 60% at 0% 110%, rgba(217, 85, 58, 0.10) 0%, transparent 55%),
+    var(--seite);
+}
+h1, h2, h3, .marke, .knopf, .ankommen__knopf {
+  font-family: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
+h1, h2, h3 { color: var(--w-brown-900); }
+
+/* ---- Kopfzeile: dunkles Blätterdach-Holz --------------------------------------------------- */
+.kopf {
+  background: var(--w-maserung), var(--w-plank-braun);
+  border-bottom: 2px solid var(--w-brown-900);
+  box-shadow: var(--w-holzkante), 0 4px 10px rgba(44, 30, 20, 0.25);
+}
+.kopf .marke { color: var(--w-cream-200); text-shadow: 0 1px 0 rgba(44, 30, 20, 0.45); }
+.kopf-link { color: var(--w-cream-200); }
+/* Fokus-Ring auf dunklem Holz: der Seiten-Ring (dunkelgrün) wäre hier unsichtbar → Gold. */
+.kopf-link:focus-visible { outline: 3px solid var(--w-gold-400); outline-offset: 2px; }
+
+/* ---- Karten: Pergament-Bögen ---------------------------------------------------------------- */
+.karte {
+  background: var(--w-pergament-flecken), var(--w-pergament);
+  border: 2px solid var(--w-brown-300);
+  border-radius: var(--w-radius-organisch-md);
+  box-shadow: var(--w-pergament-kante);
+}
+.karte--hinweis { border-left: 4px solid var(--w-gold-500); }
+/* Eck-Deko: ein kleines Blatt lugt aus der oberen rechten Ecke — reine Farb-Deko (Karten-Inhalt
+   hat eigenes Padding, die Ecke bleibt frei), per data-URI ohne Fremd-Asset. */
+.karte {
+  position: relative;
+  overflow: hidden;
+}
+.karte::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 44px;
+  height: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 46 46'%3E%3Cpath d='M40 6c-14 0-28 10-32 30 20-2 32-14 32-30z' fill='%235c9e68'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ---- Knöpfe: handgeschnittene Holzschilder -------------------------------------------------- */
+.knopf, .ankommen__knopf {
+  background: var(--w-maserung), var(--w-plank-gruen);
+  color: var(--w-cream-100);
+  border: 2px solid var(--w-green-900);
+  border-radius: var(--w-radius-organisch-sm);
+  box-shadow: var(--w-holzkante), var(--w-holzwurf);
+  text-shadow: 0 1px 0 rgba(23, 48, 31, 0.45);
+  font-weight: 700;
+}
+.knopf:active, .ankommen__knopf:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: var(--w-holzkante), 0 1px 0 var(--w-green-900), 0 3px 6px rgba(44, 30, 20, 0.3);
+}
+/* Zweitrangige Aktion: „Geist"-Schild — Pergament mit Braunrand (Design ghost-Variante). */
+.knopf--zweit {
+  background: rgba(252, 248, 238, 0.65);
+  color: var(--w-brown-700);
+  border: 2px solid var(--w-brown-400);
+  box-shadow: inset 0 0 0 1px rgba(254, 252, 248, 0.5), 0 2px 0 rgba(90, 57, 36, 0.25);
+  text-shadow: none;
+}
+.knopf--zweit:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: inset 0 0 0 1px rgba(254, 252, 248, 0.5);
+}
+
+/* ---- Eingaben: gekerbte Rillen im Brett ----------------------------------------------------- */
+.feld__eingabe, .link-weitergabe__feld {
+  background: var(--w-cream-600);
+  border: 2px solid var(--w-brown-400);
+  border-radius: var(--w-radius-organisch-sm);
+  box-shadow: var(--w-kerbe);
+  color: var(--text);
+}
+.feld__eingabe:focus-visible, .link-weitergabe__feld:focus-visible {
+  border-color: var(--w-green-600);
+}
+
+/* Aufklapp-Knöpfe (<summary>) und Seiten-Chips: Pergament-Vertiefung / Blattform */
+.bearbeiten__knopf {
+  background: var(--w-cream-600);
+  border: 2px solid var(--w-brown-300);
+  border-radius: var(--w-radius-organisch-sm);
+  box-shadow: var(--w-kerbe);
+  color: var(--w-brown-700);
+}
+.bearbeiten__knopf::before { color: var(--w-green-700); }
+.seiten-nav__link {
+  background: var(--w-green-100);
+  color: var(--w-green-800);
+  border: 2px solid var(--w-green-500);
+  border-radius: var(--w-radius-blatt);
+  font-weight: 600;
+}
+
+/* Der eigene Anteil (die EINE Zahl) — gekerbte Plakette mit Gold-Zahl auf Pergament. */
+.posten__anteil {
+  background: var(--w-cream-600);
+  border: 2px solid var(--w-brown-300);
+  border-radius: var(--w-radius-organisch-sm);
+  box-shadow: var(--w-kerbe);
+}
+.posten__anteil-wert {
+  font-family: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--w-green-800);
+}
+
+/* Links (Fließtext + Ankommens-Links): gedämpftes Teal des Designs (≈ 6:1 auf Pergament). */
+.ankommen__links a { color: var(--w-teal-700); }
+
+/* „Gespeichert ✓" + Feier: Waldgrün bleibt; die Feier wird ein goldener Pergament-Stempel
+   mit Handschrift-Akzent (Caveat — der einzige Ort, Design: „stamp on celebratory moments"). */
+.gespeichert { color: var(--w-green-700); }
+.posten__feier {
+  background: var(--w-gold-100);
+  border: 2px dashed var(--w-gold-700);
+  border-radius: var(--w-radius-organisch-sm);
+  color: var(--w-green-800);
+  font-family: "Caveat", cursive;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.posten__feier--fuelle { background: var(--w-gold-100); font-size: 1.5rem; }
+
+/* Fehler-/Hinweis-Text (role=alert in Karten) erbt --text; Formular-Fehlerrand fällt aufs
+   Berry des Designs zurück, wo app.css --terrakotta nutzt (karte--hinweis oben schon Gold). */
+
+/* ---- Dialog: Pergament-Blatt über Waldschatten ---------------------------------------------- */
+.dialog {
+  background: var(--w-pergament-flecken), var(--w-pergament);
+  border: 2px solid var(--w-brown-300);
+  border-radius: var(--w-radius-organisch-md);
+  box-shadow: var(--w-pergament-kante);
+}
+.dialog::backdrop { background: rgba(23, 48, 31, 0.55); }
+.hilfe { color: var(--w-brown-700); }
+
+/* ---- Ranken-Trenner (base.html, nur Waldtal, aria-hidden) ----------------------------------- */
+.ranken-trenner {
+  display: flex;
+  justify-content: center;
+  max-width: 34rem;
+  margin: 0.75rem auto -0.25rem;
+  padding: 0 1rem;
+}
+.ranken-trenner svg { width: 100%; height: 34px; overflow: visible; }
+/* Blätter wiegen sich um ihren Stiel (fill-box: Ursprung je Blatt, nicht je SVG). */
+.ranken-trenner .blatt { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* ---- Deckungs-Ranke: Fortschritt als wachsende Ranke in gekerbter Rille (Signatur-Element).
+       Rein dekorativ (aria-hidden) — die Zahlen stehen im Text daneben. ------------------------ */
+.ranke { margin: 0.5rem 0 0.2rem; }
+.ranke__spur {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--w-cream-700);
+  border: 2px solid var(--w-brown-400);
+  box-shadow: inset 0 3px 5px rgba(90, 57, 36, 0.28), inset 0 -1px 0 rgba(254, 252, 248, 0.6);
+}
+.ranke__fuellung {
+  position: absolute;
+  inset: 1px auto 1px 1px;
+  min-width: 14px;
+  max-width: calc(100% - 2px);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--w-green-600), var(--w-green-400));
+  box-shadow: inset 0 2px 0 rgba(254, 252, 248, 0.3), inset 0 -2px 0 rgba(23, 48, 31, 0.3);
+}
+.ranke__fuellung--voll { background: linear-gradient(90deg, var(--w-green-500), var(--w-gold-500)); }
+.ranke__spitze {
+  position: absolute;
+  right: -6px;
+  top: -12px;
+  width: 26px;
+  height: 26px;
+  transform-origin: 50% 90%;
+}
+
+.ankommen__buehne {
+  background:
+    var(--w-pergament-flecken),
+    radial-gradient(45% 60% at 12% 100%, rgba(217, 85, 58, 0.32) 0%, transparent 70%),
+    radial-gradient(40% 55% at 85% 15%, rgba(240, 200, 105, 0.85) 0%, transparent 72%),
+    linear-gradient(165deg, var(--w-gold-400) 0%, var(--w-green-600) 52%, var(--w-green-800) 100%);
+}
+/* Sonne/Blumen/Dach-Fläche aus dem gemeinsamen Strichbild-Partial (app.css versteckt sie für
+   „klassisch") — hier wieder eingeblendet. */
+.strichbild__sonne, .strichbild__sonnenstrahlen, .strichbild__blumen, .strichbild__dach {
+  display: inline;
+}
+
+/* ---- Atmosphäre: Glühwürmchen + fallende Blätter (base.html, nur Waldtal, aria-hidden) -----
+   Fest hinter dem Inhalt (negativer Stapel-Index), niemals interaktiv. Ohne erlaubte Bewegung
+   stehen die Glühwürmchen ruhig als leiser Farbtupfer da; die Blätter starten oberhalb des
+   sichtbaren Bereichs und sind dann schlicht nicht zu sehen (kein „Fall" ohne Bewegung nötig). */
+.atmosphaere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.atmosphaere__blaetter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.blatt-fall { transform-box: view-box; }
+.blatt-fall--1 { transform: translate(12, -10); }
+.blatt-fall--2 { transform: translate(38, -25); }
+.blatt-fall--3 { transform: translate(64, -6); }
+.blatt-fall--4 { transform: translate(85, -20); }
+.funke {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--w-gold-400);
+  box-shadow: 0 0 8px 3px rgba(240, 200, 105, 0.6);
+  opacity: 0.5;
+}
+.funke--1 { top: 18%; left: 12%; }
+.funke--2 { top: 42%; left: 78%; }
+.funke--3 { top: 65%; left: 30%; }
+.funke--4 { top: 30%; left: 55%; }
+.funke--5 { top: 78%; left: 88%; }
+
+/* ---- Bewegung — „der Wald lebt", aber NUR wenn Bewegung erwünscht ist (§17).
+       Alles Animierte/Transformierende lebt in diesem Block; ohne ihn steht alles ruhig da. --- */
+@media (prefers-reduced-motion: no-preference) {
+  .knopf, .ankommen__knopf, .knopf--zweit {
+    transition: transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 120ms ease, filter 120ms ease;
+  }
+  @media (hover: hover) {
+    .knopf:hover, .ankommen__knopf:hover {
+      transform: translateY(-2px) rotate(-0.5deg);
+      filter: brightness(1.07);
+    }
+    .knopf--zweit:hover { transform: translateY(-1px); filter: none; }
+  }
+  @keyframes w-wiegen {
+    0%, 100% { transform: rotate(-2.4deg); }
+    50% { transform: rotate(2.4deg); }
+  }
+  .ranken-trenner .blatt { animation: w-wiegen 6s ease-in-out infinite; }
+  .ranken-trenner .blatt--2 { animation-duration: 7.2s; animation-delay: 0.8s; }
+  .ranken-trenner .blatt--3 { animation-duration: 6.6s; animation-delay: 1.6s; }
+  .ranke__spitze { animation: w-wiegen 3.4s ease-in-out infinite; }
+
+  /* Atmosphäre: fallende Blätter (langsam, driftend) + glimmende Glühwürmchen. */
+  @keyframes w-fallen-1 {
+    from { transform: translate(12, -10) rotate(0deg); }
+    to   { transform: translate(6, 112) rotate(340deg); }
+  }
+  @keyframes w-fallen-2 {
+    from { transform: translate(38, -25) rotate(0deg); }
+    to   { transform: translate(46, 118) rotate(-300deg); }
+  }
+  @keyframes w-fallen-3 {
+    from { transform: translate(64, -6) rotate(0deg); }
+    to   { transform: translate(58, 112) rotate(280deg); }
+  }
+  @keyframes w-fallen-4 {
+    from { transform: translate(85, -20) rotate(0deg); }
+    to   { transform: translate(92, 118) rotate(-260deg); }
+  }
+  .blatt-fall--1 { animation: w-fallen-1 14s linear infinite; }
+  .blatt-fall--2 { animation: w-fallen-2 17s linear infinite 3s; }
+  .blatt-fall--3 { animation: w-fallen-3 12s linear infinite 6s; }
+  .blatt-fall--4 { animation: w-fallen-4 19s linear infinite 1.5s; }
+
+  @keyframes w-glimmen {
+    0%, 100% { opacity: 0.25; transform: translate(0, 0) scale(0.85); }
+    50%      { opacity: 0.9;  transform: translate(6px, -10px) scale(1.15); }
+  }
+  .funke { animation: w-glimmen 5s ease-in-out infinite; }
+  .funke--2 { animation-duration: 6.4s; animation-delay: 1.2s; }
+  .funke--3 { animation-duration: 4.6s; animation-delay: 2.4s; }
+  .funke--4 { animation-duration: 7s;   animation-delay: 0.6s; }
+  .funke--5 { animation-duration: 5.6s; animation-delay: 3s; }
+}

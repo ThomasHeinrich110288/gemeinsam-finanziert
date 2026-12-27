@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ seite.titel if seite else t("Seite", "Page") }}{% endblock %}
+
+{#- Inhaltsseite — eine benannte Seite unter /seite/{pfad}, den Teilnehmenden
+    gezeigt. Reiner Anzeige-Text: Titel + Freitext in Absätzen (in der Route `_absaetze` geschnitten,
+    testbar). Alles autoescaped (§19); ein Absatz, der mit http(s):// beginnt, wird als <a> verlinkt
+    — sonst reiner Text (kein javascript:-Vektor, gleiche Regel wie _projekt_texte.html). -#}
+{% block kopf_extra %}
+  <a class="kopf-link" href="/">{{ t("Zur Übersicht", "Go to overview") }}</a>
+{% endblock %}
+
+{% block content %}
+  {% set aktueller_pfad = seite.pfad if seite else none %}
+  {% include "_seiten_nav.html" %}
+
+  {% if seite %}
+    <article class="karte seite">
+      <h1 class="seite__titel">{{ seite.titel }}</h1>
+      {% if absaetze %}
+        <div class="seite__text">
+          {% for absatz in absaetze %}
+            {%- if absatz.startswith("http://") or absatz.startswith("https://") -%}
+              <p><a href="{{ absatz }}" rel="noopener noreferrer">{{ absatz }}</a></p>
+            {%- else -%}
+              <p>{{ absatz }}</p>
+            {%- endif -%}
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">{{ t("Diese Seite hat noch keinen Inhalt.", "This page has no content yet.") }}</p>
+      {% endif %}
+    </article>
+  {% else %}
+    <section class="karte">
+      <h1>{{ t("Seite nicht gefunden", "Page not found") }}</h1>
+      <p class="muted">{{ t("Diese Seite gibt es nicht (mehr).", "This page is unavailable.") }}</p>
+    </section>
+  {% endif %}
+{% endblock %}

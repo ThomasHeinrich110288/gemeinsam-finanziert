@@ -1,0 +1,112 @@
+{# Ein Posten — Teil-Template, von HTMX per outerHTML getauscht (id-Anker).
+
+   Zeigt NUR, was diese Person sehen darf (I-S4): das geschützte Aggregat (Summe/Deckung oder
+   §9-Wartetext) und in Phase B den EIGENEN Anteil (eine Zahl, §10). Keine fremden Beträge,
+   keine Namen. Jede Aktion ist ein normales <form method="post"> (ohne JS lauffähig); die
+   hx-* sind reine Verbesserung (Teil-Swap statt Reload). #}
+{% from "_hilfetexte.html" import hilfetext %}
+{# `gespeichert` = der gerade gespeicherte Feldname ("bereitschaft"/"buergschaft"/"ziel") oder
+   none. Gesetzt: bei HTMX direkt aus der Route, ohne JS aus der Session-Flash über die Übersicht
+   (s. routes.py). Steuert die „Gespeichert ✓"-Rückmeldung am passenden Feld. #}
+{% set just_saved = gespeichert | default(none) %}
+<section class="karte posten" id="posten-{{ p.id }}">
+  <h2 class="posten__titel">{{ p.titel }}</h2>
+
+  {% include "_target.html" %}
+  {% if just_saved == "stale" %}
+    <p role="alert">{{ t("Das Ziel wurde inzwischen geändert. Prüfe den neuen Stand und gib den Betrag erneut ein.", "The target has changed. Check the current value and enter your amount again.") }}</p>
+  {% elif just_saved == "fehler" %}
+    <p role="alert">{{ t("Nicht gespeichert. Prüfe Ziel und Betrag (0 bis 1.000.000 €, höchstens zwei Nachkommastellen).", "Not saved. Check the target and enter €0 to €1,000,000 with up to two decimal places.") }}</p>
+  {% endif %}
+  {# Phase B: die EIGENE Zahl — nur der eigene „{{ t('Dein Beitrag', 'Your contribution') }}" (§10/I-S4), immer sichtbar (auch
+     unter der Aggregat-Schwelle, denn es ist der eigene Wert). Enthält die eigene Bürgschaft. #}
+  {% if p.phase == "B" %}
+    <p class="posten__anteil"><span class="posten__anteil-label">{{ t('Dein Beitrag', 'Your contribution') }}{{ hilfetext("beitrag") }}</span>
+      <span class="posten__anteil-wert">{{ p.mein_anteil_cent | euro }}</span>{{ hilfetext("rundung") }}</p>
+    {% if p.meine_buergschaft_aktiv_cent > 0 %}
+      <p class="posten__buerg-aktiv muted">{{ t("Davon", "Includes") }} {{ p.meine_buergschaft_aktiv_cent | euro }} {{ t("aus deiner Bürgschaft.", "from your guarantee.") }}</p>
+    {% endif %}
+  {% endif %}
+
+  {% include "_aggregate.html" %}
+  {# Eigene Bereitschaft setzen/ändern (§4: jederzeit) — jede:r für sich selbst. Das Eingabefeld
+     steckt hinter einem nativen <details> (kein JS nötig): zugeklappt zeigt die <summary> den
+     Stand, ein Klick öffnet das Feld; nach dem Speichern rendert der Block wieder zugeklappt und
+     darüber steht die Bestätigung. #}
+  {% if just_saved == "bereitschaft" %}
+    <p class="gespeichert" role="status">{{ t('Gespeichert ✓ — deine Bereitschaft steht.', 'Saved ✓ — pledge updated.') }}</p>
+  {% endif %}
+  <details class="bearbeiten">
+    <summary class="bearbeiten__knopf">
+      {%- if p.meine_bereitschaft_cent > 0 -%}
+        {{ t('Deine Bereitschaft:', 'Your pledge:') }} <strong>{{ p.meine_bereitschaft_cent | euro }}</strong> {{ t('— ändern', '— edit') }}
+      {%- else -%}
+        {{ t('Bereitschaft eintragen', 'Enter a pledge') }}
+      {%- endif -%}
+    </summary>
+    <small>{{ t("0 oder leer zieht die Bereitschaft zurück.", "Enter 0 or leave blank to withdraw this pledge.") }}</small>
+    <form class="feld" method="post" action="/bereitschaft"
+          hx-post="/bereitschaft" hx-target="#posten-{{ p.id }}" hx-swap="outerHTML">
+      <input type="hidden" name="posten_id" value="{{ p.id }}">
+      <label class="feld__label" for="bereit-{{ p.id }}">{{ t('Deine Bereitschaft (€)', 'Your pledge (€)') }}{{ hilfetext("bereitschaft") }}</label>
+      <div class="feld__zeile">
+        {# `or none`: hier ist 0 ≡ „nichts eingetragen" (leeres Feld + Platzhalter) — anders als
+           beim K-Feld unten, wo 0 ein eigener gültiger Wert ist und vorbefüllt werden muss. #}
+        <input class="feld__eingabe" id="bereit-{{ p.id }}" name="betrag"
+               type="number" inputmode="decimal" min="0" max="1000000" step="0.01"
+               value="{{ (p.meine_bereitschaft_cent or none) | eurozahl }}" placeholder="{{ t('z. B. 45', 'e.g. 45') }}">
+        <button class="knopf" type="submit">{{ t('Speichern', 'Save') }}</button>
+      </div>
+    </form>
+  </details>
+
+  {# Bürgschaft (§7) — NUR in Phase B (I-S10): erst wenn ein Betrag feststeht. Reiner Backstop:
+     wird nur abgebucht, wenn die Zusagen das Ziel nicht decken. #}
+  {% if p.phase == "B" and p.K_cent > 0 %}
+    {% if just_saved == "buergschaft" %}
+      <p class="gespeichert" role="status">{{ t('Gespeichert ✓ — deine Bürgschaft steht.', 'Saved ✓ — guarantee updated.') }}</p>
+    {% endif %}
+    <details class="bearbeiten bearbeiten--buerg">
+      <summary class="bearbeiten__knopf">
+        {%- if p.meine_buergschaft_cent > 0 -%}
+          {{ t('Deine Bürgschaft:', 'Your guarantee:') }} <strong>{{ p.meine_buergschaft_cent | euro }}</strong> {{ t('— ändern', '— edit') }}
+        {%- else -%}
+          {{ t('Bürgschaft hinterlegen', 'Add a guarantee') }}
+        {%- endif -%}
+      </summary>
+      <form class="feld feld--buerg" method="post" action="/buergschaft"
+            hx-post="/buergschaft" hx-target="#posten-{{ p.id }}" hx-swap="outerHTML">
+        <input type="hidden" name="revision" value="{{ p.target_revision }}">
+        <input type="hidden" name="posten_id" value="{{ p.id }}">
+        <label class="feld__label" for="buerg-{{ p.id }}">{{ t('Deine Bürgschaft (€)', 'Your guarantee (€)') }}{{ hilfetext("buergschaft") }}
+          <span class="muted">{{ t('Zusätzlich, nur bei einer Lücke, höchstens bis zum Ziel.', 'Additional amount only if pledges fall short, capped at the target.') }}</span></label>
+        <div class="feld__zeile">
+          <input class="feld__eingabe" id="buerg-{{ p.id }}" name="betrag"
+                 type="number" inputmode="decimal" min="0" max="1000000" step="0.01"
+                 value="{{ (p.meine_buergschaft_cent or none) | eurozahl }}" placeholder="{{ t('z. B. 50', 'e.g. 50') }}">
+          <button class="knopf knopf--zweit" type="submit">{{ t('Bürgschaft speichern', 'Save guarantee') }}</button>
+        </div>
+      </form>
+    </details>
+  {% endif %}
+
+  {# Verantwortlichen-Aktion (I-S6): Ziel K setzen/ändern. Nur sichtbar, wenn berechtigt —
+     der serverseitige Check entscheidet endgültig (§19). #}
+  {% if p.darf_ziel_setzen %}
+    {% if just_saved == "ziel" %}
+      <p class="gespeichert" role="status">{{ t("Gespeichert ✓ — der Betrag steht fest.", "Saved ✓ — target set.") if p.phase == "B" else t("Gespeichert ✓ — Ziel und Bürgschaften aufgehoben.", "Saved ✓ — target and guarantees cleared.") }}</p>
+    {% endif %}
+    <form class="feld feld--admin" method="post" action="/posten/{{ p.id }}/ziel"
+          hx-post="/posten/{{ p.id }}/ziel" hx-target="#posten-{{ p.id }}" hx-swap="outerHTML">
+        <input type="hidden" name="revision" value="{{ p.target_revision }}">
+      <label class="feld__label" for="ziel-{{ p.id }}">{{ t('Betrag festlegen (€)', 'Set target (€)') }}{{ hilfetext("betrag_K") }}
+        <span class="muted">{{ t('Leer lassen hebt alle Bürgschaften auf. Senken begrenzt sie auf den neuen Betrag.', 'Clearing the target cancels all guarantees. Lowering it caps them at the new amount.') }}</span></label>
+      <div class="feld__zeile">
+        <input class="feld__eingabe" id="ziel-{{ p.id }}" name="betrag"
+               type="number" inputmode="decimal" min="0" max="1000000" step="0.01"
+               value="{{ p.K_cent | eurozahl }}" placeholder="{{ t('Betrag in €', 'Amount in €') }}">
+        <button class="knopf" type="submit">{{ t('Betrag speichern', 'Save target') }}</button>
+      </div>
+    </form>
+  {% endif %}
+</section>
