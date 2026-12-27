@@ -1,6 +1,6 @@
 # gemeinsam finanziert — Container-Image.
 # Betrieb: EIN uvicorn-Worker (SQLite-Auslegung, KONZEPT §18), DB im Volume /data.
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 RUN useradd --create-home --uid 1000 gf \
     && install -d -o gf -g gf /data
