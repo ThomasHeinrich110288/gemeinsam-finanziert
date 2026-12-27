@@ -64,8 +64,8 @@
 
 {%- elif thema == "gedeckt" -%}
   {%- call hilfe(t("Was heißt gedeckt?", "What does covered mean?")) -%}
-    <p>{{ t("Die Deckung umfasst Bereitschaften und den benötigten Teil der Bürgschaften bis zum Ziel. Ein Posten ist voll gedeckt, wenn keine Lücke bleibt. Die Anzeige sagt nichts über bereits geleistete Zahlungen aus.",
-            "Coverage includes pledges and the part of guarantees needed to reach the target. An item is fully covered when no shortfall remains. This does not indicate whether anyone has paid.") }}</p>
+    <p>{{ t("Nur Bereitschaften zählen zur Deckung. Wenn Bürgschaften die ganze Differenz absichern, erscheint ein eigener Hinweis. Die Anzeige sagt nichts über bereits geleistete Zahlungen aus.",
+            "Only pledges count towards coverage. A separate note appears when guarantees cover the entire shortfall. This does not indicate whether anyone has paid.") }}</p>
   {%- endcall -%}
 
 {%- elif thema == "anonymitaet" -%}

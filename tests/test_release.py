@@ -99,7 +99,33 @@ def test_public_coverage_and_threshold(project):
             public = project.get("/uebersicht").text
             if i < 3:
                 assert "zu 100 %" not in public and "80 €" not in public
-    assert "zu 100 % gedeckt" in public and "100 € von 100 € gedeckt" in public
+                assert "posten__buerg" not in public
+    assert "zu 80 % gedeckt" in public and "80 € von 100 € gedeckt" in public
+    assert "Die Differenz ist durch Bürgschaften abgesichert." in public
+    assert "posten__feier" not in public
+    with db.session() as s:
+        assert web.lade_oeffentliche_sicht(s).anzahl_gedeckt == 0
+    project.post("/buergschaft", data={"posten_id":1,"betrag":"19.99"})
+    partial = project.get("/uebersicht").text
+    assert "zu 80 % gedeckt" in partial and "posten__buerg" not in partial
+    project.post("/bereitschaft", data={"posten_id":1,"betrag":"19.99"})
+    tiny = project.get("/uebersicht").text
+    assert "zu 99 % gedeckt" in tiny and "posten__feier" not in tiny
+    assert "posten__buerg" in tiny
+    project.post("/bereitschaft", data={"posten_id":1,"betrag":"20"})
+    full = project.get("/uebersicht").text
+    assert "zu 100 % gedeckt" in full and "posten__buerg" not in full
+    assert "posten__feier" in full
+    project.post("/bereitschaft", data={"posten_id":1,"betrag":"0"})
+    project.post("/buergschaft", data={"posten_id":1,"betrag":"100"})
+    with db.session() as s:
+        pledge = s.exec(select(models.Bereitschaft).where(models.Bereitschaft.token == "fiction-3")).one()
+        s.delete(pledge)
+        s.commit()
+    assert "posten__buerg" not in project.get("/uebersicht").text
+    private = project.get("/").text
+    assert "posten__buerg muted" not in private
+    assert "Davon 40 € aus deiner Bürgschaft." in private
 
 
 def test_competing_writes_preserve_distinct_fields(project):

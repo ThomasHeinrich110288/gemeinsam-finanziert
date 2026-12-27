@@ -47,7 +47,7 @@ class PostenSicht:
     n_beitragende: int              # nur fürs Verständnis im Template (keine Personen!)
     luecke_cent: int                # offene Unterdeckung — vergröbert, nur bei sichtbarem Aggregat (§9)
     gedeckt_cent: int               # K − Lücke (Phase B; Aggregat §7) — vergröbert wie die Summe (§9)
-    buergschaft_wirksam_cent: int   # Σ wirksame Bürgschaft (Aggregat §7) — vergröbert, nur mit Summe
+    differenz_abgesichert: bool    # positive Differenz komplett abgesichert und sichtbar
     mein_anteil_cent: int | None    # eigene Zahl (Phase B) = Bereitschaft + eigene Bürgschaft — §10/I-S4
     meine_buergschaft_aktiv_cent: int  # davon aus der **eigenen** Bürgschaft (Phase B; eigene Zahl)
     meine_bereitschaft_cent: int    # eigener roh-Beitrag (Vorbefüllung)
@@ -109,9 +109,9 @@ class OeffentlichePostenSicht:
     K_cent: int | None              # öffentliches Ziel (Phase B) oder None — kein Aggregat (§4b)
     summe_cent: int | None          # geschütztes Aggregat: Summe (None unter Schwelle, I-S5)
     wartetext: str | None           # §9-Wartetext, gesetzt genau wenn das Aggregat nicht sichtbar ist
-    gedeckt_cent: int               # Phase B & sichtbar: K − Lücke (B + wirksame Bürgschaft, §7); sonst 0
-    luecke_cent: int                # Phase B & sichtbar: nach Bürgschaft offene Lücke; sonst 0
-    buergschaft_wirksam_cent: int   # Phase B & sichtbar: Σ wirksame Bürgschaft (§7); sonst 0
+    gedeckt_cent: int               # Phase B & sichtbar: K − Lücke der ersten Runde; sonst 0
+    luecke_cent: int                # Phase B & sichtbar: Lücke vor Bürgschaften; sonst 0
+    differenz_abgesichert: bool    # positive Differenz komplett abgesichert und sichtbar
     deckungsgrad_prozent: int | None  # Phase B & sichtbar & K>0: gerundete Deckung÷K·100; sonst None
 
 
@@ -251,16 +251,13 @@ def lade_sicht(session: Session, zugang: Zugang) -> Sicht:
         gefuellt = (
             in_b and pa.K_cent is not None and pa.K_cent > 0 and pa.summe_eff_cent >= pa.K_cent
         )
-        # Deckungs-Zahlen (gedeckt/Lücke/Bürgschaft) nur mit **sichtbarem** Aggregat und auf die
-        # Aggregat-Granularität **vergröbert** (§9/I-S5): cent-genau wäre B über
-        # `gedeckt − Bürgschaft` zurückrechenbar — das Template zeigt sie zwar ohnehin nur im
-        # Summe-Block, aber die Sicht trägt die exakten Werte gar nicht erst (strukturell, I-S4).
+        # Gruppendaten nur ab der Sichtbarkeitsschwelle (§9).
         if in_b and pa.K_cent is not None and ag is not None and ag.sichtbar:
-            gedeckt, luecke, buerg = A.deckung_gerundet(
-                pa.K_cent, pa.luecke_cent, pa.buergschaft_wirksam_cent
+            gedeckt, luecke, abgesichert = A.deckung_gerundet(
+                pa.K_cent, pa.summe_eff_cent, pa.luecke_cent
             )
         else:
-            gedeckt, luecke, buerg = 0, 0, 0
+            gedeckt, luecke, abgesichert = 0, 0, False
         meine_b_hier = meine_bs.get(p.id, 0)
         if gefuellt:
             fester_beitrag_cent += mein_b_anteil + meine_buerg_aktiv
@@ -281,9 +278,8 @@ def lade_sicht(session: Session, zugang: Zugang) -> Sicht:
                 wartetext=(ag.wartetext if ag else None),
                 n_beitragende=(ag.n_beitragende if ag else 0),
                 luecke_cent=luecke,
-                # K − Lücke = B + wirksame Bürgschaft (das öffentlich „gedeckte", §7) — nur Phase B.
                 gedeckt_cent=gedeckt,
-                buergschaft_wirksam_cent=buerg,
+                differenz_abgesichert=abgesichert,
                 # Phase B: stets die eigene Zahl (auch 0 €, §21/§10); Phase A: keine.
                 mein_anteil_cent=((mein_b_anteil + meine_buerg_aktiv) if in_b else None),
                 meine_buergschaft_aktiv_cent=meine_buerg_aktiv,
@@ -353,20 +349,18 @@ def lade_oeffentliche_sicht(session: Session) -> OeffentlicheSicht:
             anzahl_mit_ziel += 1
             # „voll gedeckt" leitet sich aus der Summe ab → nur zählen, wenn das Aggregat sichtbar
             # ist (sonst verriete der Zähler den Stand eines Kleingruppen-Postens, I-S5).
-            if sichtbar and pa.K_cent and pa.luecke_cent == 0:
+            if sichtbar and pa.K_cent and pa.summe_eff_cent >= pa.K_cent:
                 anzahl_gedeckt += 1
         else:
             anzahl_offen += 1
-        # Deckung/Lücke/Bürgschaft NUR mit sichtbarem Aggregat (sonst zurückrechenbar) — und
-        # **vergröbert** wie die Summe (§9-Maßnahme 3): cent-genau wäre B über
-        # `gedeckt − Bürgschaft` trotz gerundeter Summe exakt ablesbar — I-S5.
+        # Gruppendaten nur ab der Sichtbarkeitsschwelle (§9).
         if in_b and sichtbar and pa.K_cent is not None:
-            gedeckt, luecke, buerg = A.deckung_gerundet(
-                pa.K_cent, pa.luecke_cent, pa.buergschaft_wirksam_cent
+            gedeckt, luecke, abgesichert = A.deckung_gerundet(
+                pa.K_cent, pa.summe_eff_cent, pa.luecke_cent
             )
         else:
-            gedeckt, luecke, buerg = 0, 0, 0
-        # Deckungsgrad = gedeckt ÷ Ziel (einschließlich Bürgschaften). Ganzzahlig (kein Float),
+            gedeckt, luecke, abgesichert = 0, 0, False
+        # Deckungsgrad = gedeckt ÷ Ziel (ohne Bürgschaften). Ganzzahlig (kein Float),
         # wie die Feier-Schwelle in `_posten.html`. Nur Phase B, sichtbar und K > 0.
         if in_b and sichtbar and ag.summe_cent is not None and pa.K_cent and pa.K_cent > 0:
             grad = gedeckt * 100 // pa.K_cent
@@ -382,7 +376,7 @@ def lade_oeffentliche_sicht(session: Session) -> OeffentlicheSicht:
                 wartetext=(ag.wartetext if ag else None),
                 gedeckt_cent=gedeckt,
                 luecke_cent=luecke,
-                buergschaft_wirksam_cent=buerg,
+                differenz_abgesichert=abgesichert,
                 deckungsgrad_prozent=grad,
             )
         )

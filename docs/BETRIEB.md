@@ -9,6 +9,8 @@ Eine Instanz betreut eine Gruppe und ein Projekt. Sie berechnet Beiträge, führ
 1. **Eigenständiger Dienst.** Betreibt die App unter einer eigenen HTTPS-Adresse wie `https://gruppe.example.org/`. Verlinkt aus der Plattform auf `/uebersicht` für den öffentlichen Stand. Persönliche Einladungen verschickt ihr separat und vertraulich. Die App verwendet absolute Pfade ab `/`. Ein Unterpfad wie `/projekte/42/` erfordert Anpassungen. Jede weitere Gruppe braucht eine eigene Instanz mit eigener Domain oder Subdomain, Datenbank, Sitzungsgeheimnis und eigenem Speicherbereich.
 2. **Mechanik übernehmen.** Verwendet die reine Python-Funktion unten oder implementiert den [Bauplan](BAUPLAN.md) in eurem System. Der eigene Projektcode steht unter der MIT-Lizenz. Übernehmt die Lizenz- und Urheberhinweise und beachtet die separaten Lizenzen mitgelieferter Komponenten. Für die Plattform gibt es keine fertige SSO-Anbindung, Integrations-API oder Webhooks. Die HTML-Formulare sind kein stabiler Datenaustauschvertrag.
 
+Die einbindende Plattform legt selbst fest, wie Menschen Zugang erhalten, ihn sperren oder wiederherstellen und wer wann die Abrechnung abschließt. Die Verwaltungsrollen der eigenständigen App sind dafür optional.
+
 ### Beispiel für die Berechnung im Backend
 
 Nach der Installation aus dem Projektordner ausführbar. Zwei Personen bieten je 10 € an. Das Ziel beträgt 12,34 €. Das Ergebnis wird in **ganzen Cent** geprüft.
@@ -159,6 +161,6 @@ docker compose exec -T app python3 - /data/gemeinsam-finanziert.db "/data/$file"
 - [ ] Nur erfundene Testdaten verwenden. Die Tests mit `python -m pip install -e '.[dev]'` und `python -m pytest -q` in einer eigenen virtuellen Umgebung ausführen.
 - [ ] Öffentliche Titel, Posten, Ziele und den auch ohne Zugang sichtbaren Kontakt prüfen. Personenbezogene Angaben aus öffentlichen Texten entfernen.
 - [ ] Verwaltung, Teilnehmende, Postenverantwortung und öffentliche Übersicht getrennt prüfen. Wer einen persönlichen Link besitzt, kann ihn verwenden. Auch wer den Link erstellt hat, kann ihn behalten.
-- [ ] Erklären, dass die Schwelle standardmäßig vier positive Bereitschaften zählt. Bei Schwelle 1 kann bereits eine einzelne Zusage sichtbar werden. Änderungen der Summe oder eine einzige wirksame Bürgschaft können Rückschlüsse ermöglichen. Bei 100 € Ziel und 70 € Zusagen lassen 100 € Deckung auf 30 € Bürgschaft schließen. Die App garantiert keine vollständige Anonymität.
+- [ ] Erklären, dass die Schwelle standardmäßig vier positive Bereitschaften zählt. Bei Schwelle 1 kann bereits eine einzelne Zusage sichtbar werden. Änderungen der Summe oder eine einzige wirksame Bürgschaft können Rückschlüsse ermöglichen. Bei 100 € Ziel und 70 € Zusagen kann der Absicherungshinweis bei einer einzigen bekannten bürgenden Person ihren Einsatz von 30 € verraten. Die App garantiert keine vollständige Anonymität.
 - [ ] HTTPS, öffentliche Linkadresse, Cookies, Protokolle, Neustart und Wiederherstellung mit Testdaten prüfen. Vor einer echten Nutzung Verantwortung, Einwilligungen, Aufbewahrung und den Umgang mit verlorenen Links klären.
 - [ ] Vor dem Veröffentlichen des Codes den vorgesehenen Git-Inhalt einschließlich Verlauf prüfen. Datenbanken, Sicherungen, Umgebungsdateien, persönliche URLs und interne Betriebsangaben ausschließen. Lizenzhinweise beilegen.

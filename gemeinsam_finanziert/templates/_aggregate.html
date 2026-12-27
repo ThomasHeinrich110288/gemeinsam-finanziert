@@ -3,11 +3,11 @@
   {% if p.phase == "B" %}
     <p class="posten__gedeckt">{{ p.gedeckt_cent | euro }} {{ t("von", "of") }} {{ p.K_cent | euro }} {{ t("gedeckt.", "covered.") }}{{ hilfetext("gedeckt") }}</p>
     {% if theme == "waldtal" and p.K_cent > 0 %}{% include "_deckungs_ranke.html" %}{% endif %}
-    {% if p.buergschaft_wirksam_cent > 0 %}
-      <p class="posten__buerg muted">{{ t("Davon", "Includes") }} {{ p.buergschaft_wirksam_cent | euro }} {{ t("durch Bürgschaft abgesichert.", "from guarantees.") }}</p>
-    {% endif %}
     {% if p.luecke_cent > 0 %}
-      <p class="posten__luecke muted">{{ t("Es fehlen noch", "Still needed:") }} {{ p.luecke_cent | euro }}.</p>
+      <p class="posten__luecke muted">{{ t("Es fehlen noch bis zu", "Additional pledges needed, up to") }} {{ p.luecke_cent | euro }}{{ t(" an Bereitschaften.", ".") }}</p>
+      {% if p.differenz_abgesichert %}
+        <p class="posten__buerg muted">{{ t("Die Differenz ist durch Bürgschaften abgesichert.", "Guarantees cover the shortfall.") }}</p>
+      {% endif %}
     {% elif p.K_cent > 0 %}
       {% if p.summe_cent * 100 >= 130 * p.K_cent %}
         <p class="posten__feier posten__feier--fuelle" role="status"><span aria-hidden="true">🎉🥳🎊✨</span> {{ t("Voll gedeckt und in Fülle zusammengekommen!", "Fully covered with plenty to spare!") }}</p>

@@ -118,14 +118,15 @@ def test_ziel_formular_befuellt_K_null_vor(client, session):
 # Vergröberte Deckungs-Zahlen (§9-Maßnahme 3 auch für abgeleitete Werte)
 # --------------------------------------------------------------------------- #
 def test_deckung_gerundet_kein_centgenaues_b():
-    gedeckt, luecke, buerg = A.deckung_gerundet(50000, 12345, 6789)
+    gedeckt, luecke, abgesichert = A.deckung_gerundet(50000, 37655, 6789)
     assert luecke == 12400          # aufgerundet — nie kleiner als die echte Lücke
     assert gedeckt == 50000 - 12400  # Identität gedeckt + Lücke = K bleibt
-    assert buerg == 6700            # abgerundet — kein Über-Versprechen
+    assert abgesichert is False
+    assert A.deckung_gerundet(50000, 37655, 0) == (37600, 12400, True)
     # volle Deckung bleibt exakt erkennbar (die „Geschafft"-Feier lügt nicht):
-    assert A.deckung_gerundet(50000, 0, 0) == (50000, 0, 0)
+    assert A.deckung_gerundet(50000, 50000, 0) == (50000, 0, False)
     # eine Mini-Lücke verschwindet nicht durch Rundung:
-    assert A.deckung_gerundet(50000, 1, 0)[1] == 100
+    assert A.deckung_gerundet(50000, 49999, 0)[1] == 100
 
 
 def test_oeffentliche_sicht_traegt_nur_gerundete_werte(client, session):
@@ -138,7 +139,7 @@ def test_oeffentliche_sicht_traegt_nur_gerundete_werte(client, session):
     ps = next(p for p in sicht.posten if p.id == posten.id)
     assert ps.summe_cent is not None  # Schwelle (4) erreicht
     # B = 400,10 € cent-krumm — nach außen dürfen nur ganze Euro gehen:
-    for wert in (ps.summe_cent, ps.gedeckt_cent, ps.luecke_cent, ps.buergschaft_wirksam_cent):
+    for wert in (ps.summe_cent, ps.gedeckt_cent, ps.luecke_cent):
         assert wert % 100 == 0
     assert ps.gedeckt_cent + ps.luecke_cent == posten.betrag_cent
 
@@ -154,7 +155,8 @@ def test_teilnehmer_sicht_unter_schwelle_ohne_deckungszahlen(client, session):
     ps = next(p for p in sicht.posten if p.id == posten.id)
     assert ps.summe_cent is None  # unter der Schwelle
     # Die Sicht trägt die exakten Werte strukturell gar nicht (nicht bloß „nicht angezeigt"):
-    assert (ps.gedeckt_cent, ps.luecke_cent, ps.buergschaft_wirksam_cent) == (0, 0, 0)
+    assert (ps.gedeckt_cent, ps.luecke_cent, ps.differenz_abgesichert) == (0, 0, False)
+    assert not hasattr(ps, "buergschaft_wirksam_cent")
 
 
 # --------------------------------------------------------------------------- #

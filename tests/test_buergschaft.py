@@ -306,8 +306,8 @@ def test_buergschaft_nur_phase_B(client, session):
 # --------------------------------------------------------------------------- #
 def test_buergschaft_deckt_luecke_und_zeigt_polster(client, session):
     """4 Beitragende je 30 € (B=120 €), K=200 € (Lücke 80 €); Anna bürgt 200 € → füllt die Lücke
-    ganz. Annas Seite: „Dein Beitrag 110 €" (30 + 80 Backstop), Aggregat „200 € von 200 € gedeckt",
-    „Davon 80 € durch Bürgschaft abgesichert", keine offene Lücke."""
+    ganz. Annas Seite: „Dein Beitrag 110 €" (30 + 80 Backstop), Aggregat „120 € von 200 € gedeckt",
+    separater Hinweis ohne Bürgschaftssumme."""
     _projekt(session)
     posten = _posten(session, "Tickets sr5-b")
     _link(session, name="Obi", rolle=Rolle.OBERADMIN, token="sr5b-ober")
@@ -330,9 +330,9 @@ def test_buergschaft_deckt_luecke_und_zeigt_polster(client, session):
     block = _norm(_block(client.get("/?token=sr5b-anna").text, posten.id))
     assert "Dein Beitrag" in block
     assert "110 €" in block                                  # 30 € Bereitschaft + 80 € Backstop
-    assert "200 € von 200 € gedeckt." in block               # voll gedeckt (§7)
-    assert "Davon 80 € durch Bürgschaft abgesichert." in block
-    assert "Es fehlen noch" not in block                     # keine offene Lücke mehr
+    assert "120 € von 200 € gedeckt." in block
+    assert "Die Differenz ist durch Bürgschaften abgesichert." in block
+    assert "Es fehlen noch bis zu 80 € an Bereitschaften." in block
 
     # I-S4 bleibt: keine fremden Namen auf der Seite.
     seite = client.get("/?token=sr5b-anna").text

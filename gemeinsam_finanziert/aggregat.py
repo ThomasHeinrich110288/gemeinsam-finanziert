@@ -69,25 +69,19 @@ def _runde(cent: int, granularitaet_cent: int) -> int:
 
 def deckung_gerundet(
     K_cent: int,
-    luecke_cent: int,
-    buergschaft_wirksam_cent: int,
+    summe_eff_cent: int,
+    rest_nach_buergschaft_cent: int,
     aggregat_rundung_cent: int = _RUNDUNG_CENT,
-) -> tuple[int, int, int]:
-    """Die **abgeleiteten** öffentlichen Deckungs-Zahlen eines Phase-B-Postens, vergröbert auf
-    die Aggregat-Granularität (Sekundär-Disclosure-Maßnahme 3, §9/I-S5).
+) -> tuple[int, int, bool]:
+    """Nur Runde eins zählt zur Deckung (§9). Runde zwei liefert allein den Hinweis.
 
-    Cent-genau wären sie ein Umgehungsweg um die gerundete Summe: `gedeckt − Bürgschaft` ergäbe
-    B auf den Cent, und jede Einzel-Änderung wäre cent-genau beobachtbar. Darum:
-    - **Lücke aufgerundet** (eine echte Lücke wird nie versteckt — `0` nur bei echter `0`,
-      damit die „voll gedeckt"-Feier nicht lügt), gedeckelt auf K;
-    - **gedeckt = K − Lücke** (die angezeigte Identität „gedeckt + fehlt = K" bleibt exakt;
-      K selbst ist öffentlich);
-    - **Bürgschaft abgerundet** (kein Über-Versprechen der Absicherung).
-    Rückgabe: `(gedeckt_cent, luecke_cent, buergschaft_wirksam_cent)`."""
+    Runde die fehlende Bereitschaft auf, sodass selbst ein Cent den Erfolg verhindert.
+    Die Restlücke nach Runde zwei und Bürgschaftssummen bleiben intern.
+    """
     g = max(1, aggregat_rundung_cent)
-    luecke = min(-(-luecke_cent // g) * g, K_cent)  # aufrunden, höchstens K
-    buerg = buergschaft_wirksam_cent // g * g
-    return K_cent - luecke, luecke, buerg
+    differenz = max(0, K_cent - summe_eff_cent)
+    luecke = min(-(-differenz // g) * g, K_cent)
+    return K_cent - luecke, luecke, differenz > 0 and rest_nach_buergschaft_cent == 0
 
 
 def aggregiere(

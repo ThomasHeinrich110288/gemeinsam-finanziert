@@ -6,6 +6,8 @@ One instance serves one group and one project. It calculates contributions witho
 
 ## Two ways to integrate with another platform
 
+The integrating platform decides how people obtain, revoke and recover access and who finalizes settlement when. The standalone app’s administrative roles are optional for a reimplementation.
+
 1. **Standalone service.** Run the app at its own HTTPS origin such as `https://group.example.org/`. Link to `/uebersicht` from your platform for public progress. Send personal invitations separately and privately. The app uses absolute paths from `/`. Hosting under a prefix like `/projects/42/` requires changes. Give each additional group its own instance, domain or subdomain, database, session secret and storage.
 2. **Reuse the rules.** Call the pure Python function below or implement the [blueprint](BLUEPRINT.md) in your own system. The project's own code uses the MIT license. Keep copyright and license notices and observe the separate licenses of bundled components. There is no built-in SSO, integration API or webhook support. HTML forms are not a stable data exchange contract.
 
@@ -159,6 +161,6 @@ docker compose exec -T app python3 - /data/gemeinsam-finanziert.db "/data/$file"
 - [ ] Use fictional test data only. Run `python -m pip install -e '.[dev]'` and `python -m pytest -q` in a dedicated virtual environment.
 - [ ] Review public titles, items and targets and the contact shown even without access. Remove personal data from public text.
 - [ ] Check the administrator, participant, item lead and public views separately. Anyone holding a personal link can use it, including its creator if they kept a copy.
-- [ ] Explain that the default threshold counts four positive pledges. A threshold of 1 can reveal a single pledge. Changes in totals or a single active guarantee can allow inferences. With a €100 target and €70 in pledges, €100 coverage implies €30 from guarantees. The app cannot guarantee full anonymity.
+- [ ] Explain that the default threshold counts four positive pledges. A threshold of 1 can reveal a single pledge. Changes in totals or a single active guarantee can allow inferences. With a €100 target and €70 in pledges, the note can reveal a €30 share if there is only one known guarantor. The app cannot guarantee full anonymity.
 - [ ] Check HTTPS, generated public origin, cookies, logs, restart and recovery with test data. Before real use agree on responsibilities, consent, retention and handling lost links.
 - [ ] Before publishing code review the intended Git contents including history. Exclude databases, backups, environment files, private links and internal deployment details. Include license notices.
